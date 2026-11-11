@@ -48,3 +48,12 @@
 | `Risk_Register.md` | `风险台账模板.md` | 风险识别、评估、应对、接受和关闭记录 | `docs/00_Project_Management/Risk_Register.md` |
 
 上述为项目管理记录例外；正式研发文档仍放在 `docs/`。
+
+
+## V2.5 风险管理更新
+
+| 逻辑模板名 | 模板源文件 | 用途 | 项目实例化路径 |
+|---|---|---|---|
+| `Risk_Register.md` | `风险台账模板.md` | 三层风险登记、初步筛查、阶段评估、应对及追加式历史 | `docs/00_Project_Management/Risk_Register.md` |
+
+V2.5 风险管理分为风险登记、初步风险筛查和按阶段触发的完整风险评估。登记时允许概率/影响/等级/最终责任人待评估；一致性检查不得仅因这些字段为空直接判 WARNING。具体规则见 `references/11-risk-management.md`。

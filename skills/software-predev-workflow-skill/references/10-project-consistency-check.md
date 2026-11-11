@@ -1,4 +1,4 @@
-# 10 项目一致性检查规范（V2.4）
+# 10 项目一致性检查规范（V2.5）
 
 ## 1. 目的和边界
 
@@ -23,7 +23,7 @@
 - TASK 编号唯一、格式正确、必填字段齐全、任务类型属于 `references/09-project-board-and-task-management.md` §3 定义的统一基础枚举，或属于已登记的 `CUSTOM:<名称>` 扩展类型；TASK 状态合法、状态转换有效；BLOCKED 有原因，DONE 有证据；终态不得非法重开。
 - 每个 DONE 均有 plans/done.md 归档，且不留在活跃区；CANCELLED/DEFERRED 不误记为 DONE。
 - Project_Status 是阶段状态唯一权威源；看板阶段一致；评审、批准、基线有对应证据；不以所有任务 DONE 自动批准阶段。
-- TASK 对 RAW/Q/ADR/CR/RISK/AC 引用有效；RISK 引用必须能在风险台账中定位，风险台账记录应具备唯一编号、风险描述、概率/影响评估、应对措施、责任人或待分配标记、合法状态（`OPEN`、`MITIGATING`、`ACCEPTED`、`OCCURRED`、`CLOSED`）及关联信息；`ACCEPTED` 必须有用户明确接受证据，`OCCURRED` 必须关联后续处置记录；TASK DONE 不自动关闭 CR。
+- TASK 对 RAW/Q/ADR/CR/RISK/AC 引用有效；RISK 引用必须能在风险台账中定位。风险台账按 `references/11-risk-management.md` 的三层机制检查：登记层不强制概率/影响/等级/最终责任人已完成；筛查层检查筛查结论、紧迫程度、依据、临时防护和评估节点；完整评估仅在规定阶段节点到期后检查概率/影响及依据、风险等级及理由、应对/应急措施、责任人、复查条件和残余风险。合法状态为 `OPEN`、`SCREENED`、`ASSESSED`、`MITIGATING`、`ACCEPTED`、`OCCURRED`、`CLOSED`；`ACCEPTED` 必须有用户明确接受证据，`OCCURRED` 必须关联后续处置，`CLOSED` 必须有关闭依据。不得仅因初始完整评估字段待定而判 WARNING；逾期未筛查/评估、URGENT 无及时防护、延期无节点或证据/状态违规，按风险管理规范分级；TASK DONE 不自动关闭 CR。
 - Git 可访问时验证 Commit/Tag 是否存在、引用可解析；Tag 不证明用户批准。Demo 正式 Tag 还须满足 V2.3 评审/双重批准/稳定提交门禁。
 
 ## 4. 结果分级
@@ -33,3 +33,15 @@
 ## 5. 报告和异常
 
 每次强制触发均使用 `项目一致性检查报告模板.md` 或在本轮交付中按其字段完整报告，记录项目、日期、触发原因、范围、读取文件、各级数量、证据路径、问题、影响、建议和未检查项。未执行/无法访问的项目必须标记 `NOT_CHECKED` 并说明原因。冲突列出差异并等待用户决定；不自动修复、重编号、归档、改状态或改 Tag。
+
+## 6. 风险管理专项检查（V2.5）
+
+风险专项检查按 `references/11-risk-management.md` 执行，且保持只读：
+
+- 登记字段完整性、唯一编号及风险事件描述；允许尚未到筛查/评估节点的完整评估字段为 `待评估`。
+- 初步筛查是否在规定时限/触发点完成；`URGENT` 是否立即筛查，是否对重大安全、数据或不可逆风险采取临时防护/暂停危险操作。
+- 完整评估是否已到 P0/P1/P2/P3/P4/DEV/TEST/RELEASE 对应节点；未到节点不得仅因概率/影响空缺判 WARNING；到节点未评估、延期缺少理由/节点/防护时按规范判 WARNING 或 FAIL。
+- `SCREENED`、`ASSESSED`、`MITIGATING`、`ACCEPTED`、`OCCURRED`、`CLOSED` 状态是否与记录证据一致；不得推断用户接受或无证据关闭。
+- 风险状态/评估历史是否追加保留，项目摘要和 TASK 关联是否一致。
+
+检查结果仍使用本规范 §4 的 `PASS`、`WARNING`、`FAIL`、`NOT_CHECKED`。字段缺失的影响取决于当前管理层级和到期节点，不得简单按“非空字段数量”判定。

@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.5.0] - 2026-11-10
+
+### Added
+- 新增 `references/11-risk-management.md`，定义风险登记、初步筛查、按阶段完整评估的三层机制、紧迫程度、延期条件、状态流转和历史追踪。
+- 新增 V2.5 风险管理验收测试矩阵（RT-001～RT-012）及 AgentLoop 项目实例处理提示；提示仅供用户在 AgentLoop 项目会话中执行，不修改该项目文件。
+
+### Changed
+- 更新 `SKILL.md`、`references/10-project-consistency-check.md`、`references/07-quality-checklist.md`、风险台账模板、模板索引和 README，统一风险管理入口、字段要求和一致性检查口径。
+- 风险登记阶段允许概率、影响、风险等级和最终责任人待评估；一致性检查改为依据筛查/评估节点、紧迫程度和证据判定，不再仅因初始评估字段为空触发 WARNING。
+- 风险状态扩展为 OPEN、SCREENED、ASSESSED、MITIGATING、ACCEPTED、OCCURRED、CLOSED；紧迫程度与风险等级分离。
+
+### Safety
+- URGENT 重大安全、数据或不可逆损失风险要求立即筛查，并在必要时暂停相关危险操作、采取临时防护。
+- 明确禁止助手擅自接受或关闭风险；ACCEPTED 必须有用户明确证据，CLOSED 必须有可核验依据，OCCURRED 必须关联后续处置。
+
 ## [2.4.2] - 2026-11-07
 
 ### Fixed

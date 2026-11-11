@@ -1,21 +1,22 @@
 ---
-version: 2.4.2
+version: 2.5.0
 name: software-predev-workflow
-description: V2.4 软件项目前期研发工作流。支持新项目标准初始化、已有项目扫描接管、需求采集与分析、概要设计、详细设计、可交互网页设计 Demo、Git 里程碑版本管理、评审基线、变更追踪和跨会话恢复。用户明确说“初始化软件项目”“启动软件前期研发流程”“使用软件研发工作流”等指令时手动触发。
+description: V2.5 软件项目前期研发工作流。支持新项目标准初始化、已有项目扫描接管、需求采集与分析、概要设计、详细设计、可交互网页设计 Demo、Git 里程碑版本管理、评审基线、变更追踪和跨会话恢复。用户明确说“初始化软件项目”“启动软件前期研发流程”“使用软件研发工作流”等指令时手动触发。
 ---
 
-# 软件前期研发工作流技能 V2.4
+# 软件前期研发工作流技能 V2.5
 
-本文件是技能入口、阶段调度和通用规则。执行具体阶段时，必须读取下方映射中的参考文件；模板源文件位于 `templates/`。正式研发文档统一放在项目根目录 `docs/` 下。V2.4 根目录 `project.md`、`Task_Board.md` 和 `plans/done.md` 是项目管理记录例外。
+本文件是技能入口、阶段调度和通用规则。执行具体阶段时，必须读取下方映射中的参考文件；模板源文件位于 `templates/`。正式研发文档统一放在项目根目录 `docs/` 下。V2.4 根目录 `project.md`、`Task_Board.md` 和 `plans/done.md` 是项目管理记录例外。风险管理采用 V2.5 三层机制，详细规则见 `references/11-risk-management.md`。
 
 ## 参考规范读取映射
 
 | 阶段/动作 | 必读文件 |
 |---|---|
-| P0 项目初始化 | `references/01-project-initialization.md`、`02-directory-standards.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md`（初始化/接管后强制检查） |
+| P0 项目初始化 | `references/01-project-initialization.md`、`02-directory-standards.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md`（初始化/接管后强制检查）、`11-risk-management.md`（风险登记/筛查） |
 | P1 需求采集、P2 需求分析 | `03-requirements-management.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`；按 `10-project-consistency-check.md` 的触发条件强制执行检查 |
 | P3 概要设计、P4 详细设计及 Demo | `04-design-standards.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、按需读取 `05-review-and-baseline.md`；按 `10-project-consistency-check.md` 的触发条件强制执行检查 |
-| 阶段评审、批准和建立基线 | `05-review-and-baseline.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md` |
+| 阶段评审、批准和建立基线 | `05-review-and-baseline.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md`、按阶段读取 `11-risk-management.md` |
+| 风险登记、筛查、评估、应对、接受、发生或关闭 | `11-risk-management.md`、`07-quality-checklist.md`、`10-project-consistency-check.md`；涉及 TASK 时同时读取 `09-project-board-and-task-management.md` |
 | 需求、设计或 Demo 基线变更 | `06-change-management.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md` |
 
 ## 1. 手动触发
@@ -100,7 +101,7 @@ description: V2.4 软件项目前期研发工作流。支持新项目标准初�
 - 原始需求 `RAW-001`；正式需求 `FR-001`、`NFR-001`、`BR-001`、`UIR-001`。
 - 问题 `Q-001`；决策 `ADR-001`；变更 `CR-001`；风险 `RISK-001`；验收/测试 `AC-001`。
 - 编号分配前扫描现有台账；发现重复/缺失先登记问题，不自行重编号。
-- 风险台账使用 `RISK-001` 起的唯一编号，推荐实例路径为 `docs/00_Project_Management/Risk_Register.md`；风险状态、评估和应对记录以风险台账为准。
+- 风险台账使用 `RISK-001` 起的唯一编号，推荐实例路径为 `docs/00_Project_Management/Risk_Register.md`；风险状态、分层筛查、阶段评估和应对记录以风险台账为准。风险管理按登记、初步筛查、完整评估三层执行；不得因概率/影响/责任人初始待定而直接判 WARNING。详见 `references/11-risk-management.md`。
 - 需求状态：`NEW`、`NEEDS_CLARIFICATION`、`PENDING_CONFIRMATION`、`CONFIRMED`、`MERGED`、`DEFERRED`、`REJECTED`、`SUPERSEDED`、`NEEDS_VALIDATION`。
 - 阶段状态：`NOT_STARTED`、`IN_PROGRESS`、`REVIEW_PENDING`、`CHANGES_REQUIRED`、`APPROVED`、`BASELINED`。
 
@@ -193,3 +194,16 @@ P4 仅在概要设计获用户明确批准后开始；按模块定义边界、�
 - 根目录 `CHANGELOG.md` 继续维护跨版本变更摘要，不迁入 `reports/`。`audit-baselines/` 继续专门保存原始基线快照和对照证据，不与升级报告混放。
 - 报告迁移或路径调整时，必须同步更新 `SKILL.md`、`README.md`、`reports/README.md` 及其他实际引用；不得改变报告正文的历史结论或测试状态。
 - 该规则只管理技能包自身的升级报告，不改变用户项目文档统一放在项目 `docs/` 的约定，也不改变项目既有文件未经批准不得迁移的规则。
+
+## 19. 风险管理（三层机制，V2.5）
+
+风险登记、初步筛查和完整评估是三个不同管理动作，不得要求新登记风险一次性填满完整评估字段，也不得把“尚未评估”自动等同于管理失控。
+
+1. **第一层：风险登记。** 发现风险时分配唯一 RISK 编号，记录风险事件、成因、潜在影响目标、类别、发现来源/日期、关联阶段、初步紧迫程度和当前状态。概率、影响、风险等级、最终责任人和详细应对可标记 `待评估` / `待分配`。
+2. **第二层：初步风险筛查。** 登记后及时判断是否涉及重大安全、数据丢失/损坏、不可逆操作、当前阶段决策或需要临时防护；记录筛查结论、依据、筛查人/日期、临时措施及完整评估节点。`URGENT` 风险须立即筛查；如可能造成重大安全、数据或不可逆损失，应先暂停相关危险操作并提出临时防护。
+3. **第三层：完整风险评估。** 按阶段触发节点评估概率/影响及依据、风险等级及理由、应对和应急/回退措施、责任人、复查日期/触发条件及残余风险。允许提前评估；延期必须说明理由、后续节点/触发条件和临时防护。
+
+紧迫程度 `URGENT` / `NORMAL` / `DEFERRED` 与风险等级分离。风险状态采用 `OPEN`、`SCREENED`、`ASSESSED`、`MITIGATING`、`ACCEPTED`、`OCCURRED`、`CLOSED`；`SCREENED` 不表示风险已解决，`ASSESSED` 不表示用户批准，`ACCEPTED` 必须有用户明确接受证据，`CLOSED` 必须有可核验证据，`OCCURRED` 必须关联后续处置。
+
+一致性检查按筛查/评估节点、紧迫程度和证据判断，不以概率/影响等完整评估字段在登记初期为空作为单独 WARNING。详细阶段触发、状态转换、延期和结果分级见 `references/11-risk-management.md`；只读检查规则见 `references/10-project-consistency-check.md`。
+
