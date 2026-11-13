@@ -160,5 +160,4 @@ demo-implement-design：以 [demo 文件路径] 为主参考，把样式对齐�
 
 ## 维护说明
 
-- 行为变更：改 [`SKILL.md`](SKILL.md)，并保持与本文「使用方式」一致。  
-- 合集提交规范由仓根 `.cursor/rules/sequential-commit-msg.mdc` 统一约束，本子 Skill 不再单独安装序号提交规则。
+- 行为变更：改 [`SKILL.md`](SKILL.md)，并保持与本文「使用方式」一致。

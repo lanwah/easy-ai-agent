@@ -1,5 +1,5 @@
 ---
-version: 1.0.1
+version: 1.0.2
 name: demo-implement-design
 description: >-
   按设计稿/截图/本地 demo 页/蓝湖说明，将 UI 1:1 还原到仓库代码；配色或圆角（含输入框/按钮
