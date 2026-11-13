@@ -5,7 +5,7 @@ description: >-
   简单项目正文维护，复杂项目独立 VERSION/CHANGELOG；支持合集与子目录嵌套版本单元（就近优先、默认不联动）。
   当用户点名 skill-rule-versioning、说「安装版本管理」「启用 skill/rule 版本」、
   「给项目挂版本门禁」「嵌套/子项目版本」或要求跨端（Codex/ChatGPT）对齐版本时使用。
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Skill / Rule 版本管理（skill-rule-versioning）
@@ -66,7 +66,12 @@ version: 1.2.0
    - Simple：主文件（优先 `SKILL.md`，否则 `RULE.md` / `AGENTS.md` / 单份业务 `.mdc`）写入 frontmatter `version: 1.0.0`（若无）及文末 `## 版本记录` 首条。
    - Complex：创建 `VERSION`（若无）与 `CHANGELOG.md`（若无）；主文件 `version` 与 `VERSION` 对齐。`CHANGELOG.md` 用 Keep-a-Changelog 风格（`## [x.y.z] - YYYY-MM-DD` + `### Added` / `### Changed` / `### Fixed` 等，同 `project-board-init`）。
    - 已有版本元数据：保留现有号，只补缺失件，不擅自清历史。
-7. 简短确认：已写入规则、当前基线版本、简单/复杂形态、是否嵌套。
+7. **初始变更记录（强制，交付前完成）**：
+   - 跑完脚本后阅读 [references/initial-changelog-checklist.md](references/initial-changelog-checklist.md)。
+   - **Complex**：在最新 `## [x.y.z]` 的 `### Added` 写清**多条中文 bullet**——单元路径/迁入来源（以本轮对话与仓库事实为准）、技能职责（`SKILL.md`）、关键配套路径、版本门禁；**禁止**长期保留仅一句 `Enable skill-rule-versioning; establish initial version baseline`。
+   - **Simple**：`## 版本记录` 首条用**中文摘要**（含能力与版本门禁），禁止长期仅英文占位。
+   - 脚本会按目录扫描生成**草稿**并刷新占位 `CHANGELOG`；Agent **必须**结合对话补全后再向用户汇报（汇报中可摘一条 `### Added` 便于核对）。
+8. 简短确认：已写入规则、当前基线版本、简单/复杂形态、是否嵌套、首条变更摘要已补全。
 
 推荐脚本（在目标根，或传 `-ProjectRoot`）：
 
@@ -90,6 +95,7 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 |------|------|
 | `-Mode Simple\|Complex\|Auto` | 形态；默认 Auto |
 | `-InitVersion:$false` | 只装规则、不补版本元数据 |
+| `-NoChangelogRefresh` | 已有 `CHANGELOG.md` 为占位时不自动刷新 |
 | `-Force` | 覆盖已有 `.mdc` |
 
 Agent 用脚本安装后仍须向用户汇报结果；若 Auto 判定与用户意图不符，按用户确认的 Mode 重跑或手补。

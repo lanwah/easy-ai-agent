@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0] - 2026-11-13
+
+### Added
+- 安装流程强制 Agent 补全初装 `CHANGELOG` / `## 版本记录`（`references/initial-changelog-checklist.md`）；禁止长期保留英文 baseline 占位。
+- `references/changelog-install-strings.json` 供脚本生成中文种子 bullet。
+
+### Changed
+- `Enable-ForProject.ps1`：扫描主文件 frontmatter 与 `scripts/`/`templates/`/`references/` 生成 Keep-a-Changelog 草稿；识别占位 `CHANGELOG` 并默认刷新 `### Added`；Simple 首条摘要优先用 `description`；新增 `-NoChangelogRefresh`。
+- `SKILL.md` 安装步骤拆出「初始变更记录」与汇报要求。
+
 ## [1.2.0] - 2026-11-07
 
 ### Changed

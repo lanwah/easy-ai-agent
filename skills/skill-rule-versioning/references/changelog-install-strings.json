@@ -1,0 +1,9 @@
+{
+  "unitSkill": "技能单元 `{0}`。",
+  "collectionPath": "收录于合集路径 `{0}`。",
+  "skillCapability": "技能 `{0}`：{1}",
+  "artifacts": "配套：{0}。",
+  "versionGate": "启用 skill-rule-versioning 版本门禁：`.cursor/rules/skill-rule-versioning.mdc`、`VERSION`、`CHANGELOG.md`；主文件 frontmatter `version` 与 `VERSION` 对齐。",
+  "simpleSummaryFallback": "初版：建立 Skill/Rule 版本基线并启用 skill-rule-versioning。",
+  "placeholderMarker": "establish initial version baseline"
+}

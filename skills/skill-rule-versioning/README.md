@@ -23,7 +23,7 @@ powershell -NoProfile -ExecutionPolicy Bypass `
   -Mode Auto
 ```
 
-写入：`<目标>/.cursor/rules/skill-rule-versioning.mdc`，并按 Simple/Complex 补齐初始版本元数据。
+写入：`<目标>/.cursor/rules/skill-rule-versioning.mdc`，并按 Simple/Complex 补齐初始版本元数据；Complex 初装时脚本生成 `CHANGELOG` 草稿，**Agent 须按对话补全首条**（见 `references/initial-changelog-checklist.md`）。
 
 合集下子项目要独立版本时：对子目录再执行一次安装。
 
