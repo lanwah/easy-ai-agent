@@ -1,0 +1,26 @@
+---
+description: 协调模式薄门禁；触发后先 Read agent-coordinator Skill，C0–C5 与委派锁以 Skill 为准。
+alwaysApply: true
+---
+
+# Agent 协调运行时（薄规则）
+
+流程、模板、委派锁、UC、Task `model`、Redmine 均以 Skill 为准：**进入协调模式后先 Read**  
+`%USERPROFILE%\.agents\skills\agent-coordinator\SKILL.md`（Brief 模板：`references/brief-template.md`；C4：`~/.cursor/agents/coordinator-verifier.md`）。
+
+## 进入协调（任一）
+
+`/agent-coordinator` 或挂 `agent-coordinator` Skill；用户说协调/委派/子 agent；预计 **>1 文件**、多步探索、多仓库、并行 lane；Redmine `#` / issue URL 且要分析或实现。
+
+**Trivial**（单文件、意图明确、≤15 分钟、无跨仓、无需求拉取）：主会话可做；**委派锁 = 开** 时无效（见 Skill「委派会话锁」）。
+
+## 硬门禁（摘要）
+
+| 情况 | 要求 |
+|------|------|
+| 委派锁 = 开 | 本 turn 写明「委派锁：开」→ 分析 **派 C1**、改码 **派 C3**；主会话禁对业务仓 `Grep`/`Read` 做分析、禁 `StrReplace`/`Write` 业务源码（Brief / Task / 门控除外） |
+| 必须委派 | 大范围检索与调用链、Redmine 全文（用对应 Skill）、多文件实现（每仓 C3）、**C3 后 C4** |
+| 主会话 | Brief ≤30 行、Task 派发、`model` 规则见 Skill、用户门控、C5 四段式 |
+| 禁止 | 锁开未派 Task 就 DIY；C3 后未 C4 报完成；子 Agent 失败由主会话代做并勾完成；并行 lane 改同一文件 |
+
+业务仓 `.cursor/rules` 与用户已读规则 **高于** Brief 猜测；Brief 写明仓库 **绝对路径**。

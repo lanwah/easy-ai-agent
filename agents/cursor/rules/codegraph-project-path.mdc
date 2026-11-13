@@ -1,0 +1,44 @@
+---
+description: 有索引仓库优先 codegraph_explore，且必须传 projectPath
+alwaysApply: true
+---
+
+# CodeGraph：优先 explore，且必须指定 projectPath
+
+调用 MCP `user-codegraph` / `codegraph` 的 `codegraph_explore`（及同类需选工程的 CodeGraph 工具）时，**必须**传入 `projectPath`（目标仓库或子目录的**绝对路径**）。**禁止**省略。
+
+## 检索优先级（已有 `.codegraph/`）
+
+1. **先** `codegraph_explore` + `projectPath`（顺带 daemon / catch-up）。
+2. CodeGraph 不可用、无索引、报错或结果不足时，再用 Grep / Read / Glob。
+3. **禁止**未尝试 explore 就对已索引仓做大范围 Grep。
+4. 已知精确路径、只读全文时可直接 `Read`，不必强行 explore。
+
+无 `.codegraph/`：用 Grep / Read；**不要**擅自 `codegraph init`。
+
+## 路径表（首次 explore 前必读）
+
+任务涉及**可能有 `.codegraph/` 索引**的业务仓（路径表中的仓库、用户点名的本地仓、或当前工作区根及父级可见 `.codegraph/`）时，在**本会话内第一次**调用 `codegraph_explore`（或同类需 `projectPath` 的工具）**之前**：
+
+1. **Read** `%USERPROFILE%\.cursor\rules\references\codegraph-project-paths.md`
+2. 若磁盘存在，**Read** `%USERPROFILE%\.cursor\rules\codegraph-project-path.local.mdc`（由 `codegraph-project-path.local.mdc.example` 复制，已 gitignore）
+3. 用表中或本机补充的**绝对路径**填 `projectPath`；表中无该行则用用户给出的仓根，或该路径向上最近含 `.codegraph/` 的目录
+
+**禁止**在未 Read 路径表的情况下凭记忆或猜测填写 `projectPath`。
+
+## 调用约定
+
+- 跨仓对比：**分次**调用，每次一个 `projectPath`。
+- 参数名用 `query`，不要用 `question` 等非 schema 字段。
+- 返回 `⚠ changed on disk after the last index sync`：对该文件 `Read` 或以磁盘为准；可提示 `codegraph sync`。
+
+```json
+// ✅ GOOD
+{
+  "query": "MainWindow OnSwitchToTag FocusModeInput",
+  "projectPath": "D:\\Projects\\Other\\EverythingLabeled"
+}
+
+// ❌ BAD — 缺 projectPath
+{ "query": "MainWindow.xaml.cs" }
+```

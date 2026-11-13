@@ -1,0 +1,75 @@
+---
+description: Web：整型/字符串等须区分无值、有值（含 0、空串、纯空白），禁止假值合并抹平语义
+globs: "**/*.{ts,tsx,js,jsx,vue,svelte,html}"
+alwaysApply: false
+---
+
+# Web：有值 / 无值语义区分
+
+「无值」只用 `null` / `undefined`（或字段缺失）表达。有值时的「零 / 空 / 空白 / false」是合法取值，禁止与无值混用，也禁止用 `!value`、`value || default` 等方式抹平。
+
+空值判断、默认值回落、blank 校验必须复用项目内统一工具；没有则抽一份共用，禁止在各组件/接口里复制 `== null` / `trim()` 判断（与编码总则 DRY 一致）。
+
+## 整型（及其他数值）
+
+| 语义 | 表示 | 说明 |
+|------|------|------|
+| 无值 | `null` / `undefined` | 未填、未传、不适用 |
+| 有值且为 0 | `0` | 真实的零，不是无值 |
+
+- 默认值、校验、序列化、表单回填：仅在「无值」时回落默认；`0` 必须保留。
+- 禁止：`raw.count || 10`、`if (!count)`（会把 `0` 当无值）。
+
+```text
+// ❌ BAD
+const n = raw.count || 10;
+if (!raw.count) { /* 当作没填 */ }
+
+// ✅ GOOD（== null 与 ?? 仅对 null/undefined 回落，保留 0）
+const n = raw.count == null ? 10 : raw.count;
+const n2 = raw.count ?? 10;
+if (raw.count == null) { /* 没填 */ }
+```
+
+## 字符串
+
+| 语义 | 表示 | 说明 |
+|------|------|------|
+| 无值 | `null` / `undefined` | 未填、未传 |
+| 有值且为空串 | `""` | 明确的空字符串，不是无值 |
+| 有值且为纯空白 | `" "` / `"\t"` 等 | 有内容但是空白；**不是无值**，也**不等于**空串，除非业务显式 `trim` 后比较 |
+
+- 需要「是否算填了」时：无值用 `== null`；是否空白用显式 `trim()`（或项目内已有 blank 工具），禁止 `!str` / `str || default`（会把 `""`、部分场景下的空白与无值搅在一起）。
+- 展示、提交、存库前若业务要求去空白：先约定是「trim 后为空视为未填」还是「保留纯空白为合法值」，并用同一工具函数，禁止各处手写不一致。
+
+```text
+// ❌ BAD：空串 / 空白与无值搅在一起
+const name = raw.name || '匿名';
+if (!raw.name) { /* 没填 */ }
+
+// ✅ GOOD：无值与空串/空白分开处理（?? 不替换 ""）
+const name = raw.name == null ? '匿名' : raw.name;
+const name2 = raw.name ?? '匿名';
+if (raw.name == null) { /* 未传 */ }
+else if (raw.name.trim() === '') { /* 传了但是空或纯空白 */ }
+```
+
+## 布尔
+
+| 语义 | 表示 |
+|------|------|
+| 无值 | `null` / `undefined` |
+| 有值且为 false | `false` |
+
+禁止用 `value || default` / `if (!value)` 处理可能为 `false` 的字段（会与无值混淆）。
+
+```text
+// ✅ GOOD
+const on = raw.enabled ?? true;   // false 保留；仅 null/undefined 才 true
+if (raw.enabled == null) { /* 未设置 */ }
+```
+
+## 通用约束
+
+- 可选字段类型优先体现可空（如 `number | null`、`string | null`、`boolean | null`），避免用 `0` / `""` / `false` 冒充「没有」。
+- 复用项目内已有的 `isNull` / `isBlank` / 空值工具；没有则抽一次，禁止各处复制判断。

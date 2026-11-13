@@ -1,0 +1,12 @@
+---
+description: 本机 CodeGraph projectPath 补充（复制为 codegraph-project-path.local.mdc，勿提交）
+alwaysApply: true
+---
+
+# 本机 CodeGraph 路径（local）
+
+在此追加你本机独有、未写入 `references/codegraph-project-paths.md` 的 `projectPath` 对照；Agent 查索引仓时与全局规则一并生效。
+
+| 仓库 | `projectPath` |
+|------|----------------|
+| （示例）my-app | `D:\Dev\my-app` |
