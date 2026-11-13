@@ -4,6 +4,7 @@
 !config.local.json.example
 
 .vscode
+.codegraph
 bin/
 obj/
 debug/
