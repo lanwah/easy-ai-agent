@@ -1,10 +1,10 @@
 ---
-version: 2.5.0
+version: 2.6.1
 name: software-predev-workflow
-description: V2.5 软件项目前期研发工作流。支持新项目标准初始化、已有项目扫描接管、需求采集与分析、概要设计、详细设计、可交互网页设计 Demo、Git 里程碑版本管理、评审基线、变更追踪和跨会话恢复。用户明确说“初始化软件项目”“启动软件前期研发流程”“使用软件研发工作流”等指令时手动触发。
+description: V2.6.1 软件项目前期研发工作流。支持新项目标准初始化、已有项目扫描接管、需求采集与分析、概要设计、详细设计、可交互网页设计 Demo、Git 里程碑版本管理、评审基线、变更追踪和跨会话恢复。用户明确说“初始化软件项目”“启动软件前期研发流程”“使用软件研发工作流”等指令时手动触发。
 ---
 
-# 软件前期研发工作流技能 V2.5
+# 软件前期研发工作流技能 V2.6.1
 
 本文件是技能入口、阶段调度和通用规则。执行具体阶段时，必须读取下方映射中的参考文件；模板源文件位于 `templates/`。正式研发文档统一放在项目根目录 `docs/` 下。V2.4 根目录 `project.md`、`Task_Board.md` 和 `plans/done.md` 是项目管理记录例外。风险管理采用 V2.5 三层机制，详细规则见 `references/11-risk-management.md`。
 
@@ -13,11 +13,11 @@ description: V2.5 软件项目前期研发工作流。支持新项目标准初�
 | 阶段/动作 | 必读文件 |
 |---|---|
 | P0 项目初始化 | `references/01-project-initialization.md`、`02-directory-standards.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md`（初始化/接管后强制检查）、`11-risk-management.md`（风险登记/筛查） |
-| P1 需求采集、P2 需求分析 | `03-requirements-management.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`；按 `10-project-consistency-check.md` 的触发条件强制执行检查 |
-| P3 概要设计、P4 详细设计及 Demo | `04-design-standards.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、按需读取 `05-review-and-baseline.md`；按 `10-project-consistency-check.md` 的触发条件强制执行检查 |
-| 阶段评审、批准和建立基线 | `05-review-and-baseline.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md`、按阶段读取 `11-risk-management.md` |
+| P1 需求采集、P2 需求分析 | `03-requirements-management.md`、`12-decision-focused-clarification.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`；按 `10-project-consistency-check.md` 的触发条件强制执行检查 |
+| P3 概要设计、P4 详细设计及 Demo | `04-design-standards.md`、`12-decision-focused-clarification.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、按需读取 `05-review-and-baseline.md`；按 `10-project-consistency-check.md` 的触发条件强制执行检查 |
+| 阶段评审、批准和建立基线 | `05-review-and-baseline.md`、`12-decision-focused-clarification.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md`、`10-project-consistency-check.md`、按阶段读取 `11-risk-management.md` |
 | 风险登记、筛查、评估、应对、接受、发生或关闭 | `11-risk-management.md`、`07-quality-checklist.md`、`10-project-consistency-check.md`；涉及 TASK 时同时读取 `09-project-board-and-task-management.md` |
-| 需求、设计或 Demo 基线变更 | `06-change-management.md`、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md` |
+| 需求、设计或 Demo 基线变更 | `06-change-management.md`、`12-decision-focused-clarification.md`（CR 引入/改变用户决策时）、`07-quality-checklist.md`、`08-session-continuity.md`、`09-project-board-and-task-management.md` |
 
 ## 1. 手动触发
 
@@ -107,7 +107,7 @@ description: V2.5 软件项目前期研发工作流。支持新项目标准初�
 
 ## 7. P1 需求采集
 
-自然语言输入默认进入需求采集。保留原始文本和可靠时间；识别新增、补充、修改、重复、冲突；拆分为可追踪条目；记录来源类型、分类、优先级、状态、关联问题与依赖；不确定项保持待确认。详细处理规则见 `references/03-requirements-management.md`。
+自然语言输入默认进入需求采集。保留原始文本和可靠时间；识别新增、补充、修改、重复、冲突；拆分为可追踪条目；记录来源类型、分类、优先级、状态、关联问题与依赖；不确定项必须先按 D1/D2/D3 判级，不得一律保持待确认：D1 必须用户明确确认；D2 集中提问或按规则记录延期；D3 对低风险、可逆且可可靠推导的普通细节，由助手推导并标记来源、依据、影响和验证方式。无法可靠判级时标记“待判级”，采取保守措施，不得直接降为 D3。D1/D2/D3 的详细权威规则见 `references/12-decision-focused-clarification.md`；需求登记与状态规则见 `references/03-requirements-management.md`。
 
 用户明确要求当前只做需求采集时，必须停留在 P1：不得提前生成正式 SRS，不得进入概要设计。
 
@@ -140,7 +140,7 @@ P4 仅在概要设计获用户明确批准后开始；按模块定义边界、�
 
 ## 11. 变更管理
 
-任何已确认需求或已批准文档的修改都先建立 `CR`，说明原因、提出者、优先级、目标版本、原内容和建议；分析对需求、架构、模块、接口、数据、测试、风险和文档的影响；给出接受/拒绝/延期/待验证建议。未经用户批准不得写入正式基线。批准后更新追踪矩阵并识别需要重评的阶段。细则见 `references/06-change-management.md`。
+任何已确认需求或已批准文档的修改都先建立 `CR`，说明原因、提出者、优先级、目标版本、原内容和建议；分析对需求、架构、模块、接口、数据、测试、风险和文档的影响；给出接受/拒绝/延期/待验证建议。CR 若引入、改变或要求用户选择业务语义、范围、架构、安全/数据边界、成本或其他实质性决策，必须同时按 `references/12-decision-focused-clarification.md` 执行 D1/D2/D3 判级及 V2.2 澄清记录；D3 可推导但须记录依据，不能用 CR 状态代替用户决策。未经用户批准不得写入正式基线。批准后更新追踪矩阵并识别需要重评的阶段。细则见 `references/06-change-management.md`。
 
 ## 12. 文档与持久化
 
@@ -207,3 +207,19 @@ P4 仅在概要设计获用户明确批准后开始；按模块定义边界、�
 
 一致性检查按筛查/评估节点、紧迫程度和证据判断，不以概率/影响等完整评估字段在登记初期为空作为单独 WARNING。详细阶段触发、状态转换、延期和结果分级见 `references/11-risk-management.md`；只读检查规则见 `references/10-project-consistency-check.md`。
 
+## 20. 决策导向的澄清效率优化（V2.6.0）
+
+需求与设计澄清统一遵循 `references/12-decision-focused-clarification.md`。先检查既有 RAW/Q/ADR/CLQ 和用户已确认约束，再按 D1（重大、必须用户确认）、D2（重要、集中提问并可受控延期）、D3（普通、由助手推导并披露）分级。D 等级不是阶段、需求优先级或风险等级。
+
+D3 不主动提问、不创建 Q/CLQ；必须记录 `AI_DERIVED` 或 `DESIGN_ASSUMPTION` 来源、推导依据、适用范围及验证/评审方式。P1 仅登记推导候选，不生成正式 SRS；P2 SRS 草案可纳入明确标注来源的推导内容。D1 不得由默认值或行业惯例绕过用户确认。
+
+D1/D2 实际向用户提问时，V2.2 的全过程追加式记录要求完整保留。默认集中提交约 3–5 个真正需要用户决定的问题，允许部分回答和延期；不得重复询问已有明确答案。阶段门禁按未决事项等级、影响对象和依赖关系判断，不以 Q 数量清零作为单独阻塞条件。D1 未决阻断受影响工作/基线；D2 按节点解决或有完整延期记录；D3 不单独阻断。评审、用户明确批准、正式基线以及 V2.3/V2.4/V2.5 既有规则均保持有效。
+
+
+## 21. V2.6.1 决策等级、记录与门禁统一
+
+- D1/D2/D3 的详细规则以 `references/12-decision-focused-clarification.md` 为准；本入口中的通用表述不得解释为“所有未知项都必须等待用户确认”。
+- D1 必须由用户明确确认；未确认时只阻断依赖该决策的工作/交付/基线。D2 可集中提问或有效延期；D3 仅限低风险、可逆且可可靠推导的普通细节，可由助手推导并披露依据、影响和验证方式。无法可靠判级时保持待判级并采取保守措施。
+- 澄清记录完整性、决策完成度、阶段阻塞性、延期有效性是四个独立维度。记录完整不等于决策已解决；决策未解决也不必然阻断所有工作。所有实际提出的问题仍须完整保留 V2.2 历史。
+- D1/D2 才创建 Q/CLQ；D3 不创建 Q/CLQ，应在 RAW 关联说明、SRS 推导标记或设计假设记录中披露。D 等级、决策处理状态、RAW/Q/ADR/阶段状态分别管理，不互相替代。
+- 需求、设计、阶段评审、基线及 CR 流程均执行相同决策分级原则；CR 不能绕过 D1/D2/D3 判级或用户批准。
