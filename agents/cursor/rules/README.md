@@ -25,7 +25,7 @@ version: 1.0.0
 | [`coding-principles.mdc`](coding-principles.mdc) | `alwaysApply` | DRY（含与「最小改动」边界）、开闭原则、组合优于继承 |
 | [`web-nullish-vs-zero.mdc`](web-nullish-vs-zero.mdc) | `**/*.{ts,tsx,js,jsx,vue,svelte,html}` | 无值 vs `0`/`""`/`false`；`== null` / `??`，禁止 `\|\|` / `!value` |
 | [`codegraph-project-path.mdc`](codegraph-project-path.mdc) | `alwaysApply` | 有索引先 `codegraph_explore` + 必传 `projectPath`；**首次 explore 前 Read** [`references/codegraph-project-paths.md`](references/codegraph-project-paths.md)（及可选 `local.mdc`） |
-| [`agent-coordinator-runtime.mdc`](agent-coordinator-runtime.mdc) | `alwaysApply` | **薄门禁**（触发条件 + 硬禁止）；流程全文在 Skill |
+| [`agent-coordinator-runtime.mdc`](agent-coordinator-runtime.mdc) | `alwaysApply` | **薄门禁**（**仅手动**进入协调 + 锁开时硬禁止）；流程全文在 Skill |
 
 协调流程细则与用户 Skill：`%USERPROFILE%\.agents\skills\agent-coordinator\SKILL.md`；验收子 Agent：`%USERPROFILE%\.cursor\agents\coordinator-verifier.md`。
 

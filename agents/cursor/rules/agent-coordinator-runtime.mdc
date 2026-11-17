@@ -1,5 +1,5 @@
 ---
-description: 协调模式薄门禁；触发后先 Read agent-coordinator Skill，C0–C5 与委派锁以 Skill 为准。
+description: 协调模式薄门禁（仅手动进入）；已进入后先 Read agent-coordinator Skill，C0–C5 与委派锁以 Skill 为准。
 alwaysApply: true
 ---
 
@@ -8,9 +8,20 @@ alwaysApply: true
 流程、模板、委派锁、UC、Task `model`、Redmine 均以 Skill 为准：**进入协调模式后先 Read**  
 `%USERPROFILE%\.agents\skills\agent-coordinator\SKILL.md`（Brief 模板：`references/brief-template.md`；C4：`~/.cursor/agents/coordinator-verifier.md`）。
 
-## 进入协调（任一）
+## 进入协调（仅手动，任一即入）
 
-`/agent-coordinator` 或挂 `agent-coordinator` Skill；用户说协调/委派/子 agent；预计 **>1 文件**、多步探索、多仓库、并行 lane；Redmine `#` / issue URL 且要分析或实现。
+**禁止**仅凭下列信号自动进入协调模式、贴 Brief 或开委派锁：
+
+- Redmine `#数字` / issue URL（含「请分析需求」类表述）
+- 预计 **>1 文件**、多步探索、多仓库、并行 lane、任务规模大
+
+此类任务默认走 **主会话常规范式**（如 `redmine-issue-reader`、按需 Task），**不**强制 C0–C5。
+
+仅当用户 **明确** 下列 **任一** 时才进入协调（须 Read Skill）：
+
+- 消息含 **`/agent-coordinator`**
+- Composer **手动附加** `agent-coordinator` Skill
+- 明确表述：**协调模式**、**委派模式**、按协调/委派流程、**主 agent 协调**、**用子 agent**（分析/实现）等
 
 **Trivial**（单文件、意图明确、≤15 分钟、无跨仓、无需求拉取）：主会话可做；**委派锁 = 开** 时无效（见 Skill「委派会话锁」）。
 
@@ -19,7 +30,7 @@ alwaysApply: true
 | 情况 | 要求 |
 |------|------|
 | 委派锁 = 开 | 本 turn 写明「委派锁：开」→ 分析 **派 C1**、改码 **派 C3**；主会话禁对业务仓 `Grep`/`Read` 做分析、禁 `StrReplace`/`Write` 业务源码（Brief / Task / 门控除外） |
-| 必须委派 | 大范围检索与调用链、Redmine 全文（用对应 Skill）、多文件实现（每仓 C3）、**C3 后 C4** |
+| 必须委派（**仅锁=开**） | 大范围检索与调用链、Redmine 全文（C1 + `redmine-issue-reader`）、多文件实现（每仓 C3）、**C3 后 C4** |
 | 主会话 | Brief ≤30 行、Task 派发、`model` 规则见 Skill、用户门控、C5 四段式 |
 | 禁止 | 锁开未派 Task 就 DIY；C3 后未 C4 报完成；子 Agent 失败由主会话代做并勾完成；并行 lane 改同一文件 |
 
