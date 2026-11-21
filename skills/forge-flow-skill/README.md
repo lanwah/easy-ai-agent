@@ -1,6 +1,6 @@
 # forge-flow-skill（软件速构）
 
-轻量软件开发流（Forge Flow）**1.0.1**：采集 → 分析 → 轻量 HTML Demo → 计划/TodoList → 改生产代码。
+轻量软件开发流（Forge Flow）**1.0.2**：采集 → 分析 → 轻量 HTML Demo → 计划/TodoList → 改生产代码。
 
 ## 中文名与目标
 

@@ -1,15 +1,16 @@
 ---
 name: forge-flow-skill
-version: 1.0.1
+version: 1.0.2
 disable-model-invocation: true
 description: >-
   软件速构（forge-flow）：从想法到可交付实现的轻量开发流——需求采集、快速分析与成组澄清、
-  轻量 HTML Demo、开发计划/TodoList、按计划改生产代码。澄清采用 D1/D2/D3，每批 3–5 题并首选卡片式提问。
+  轻量 HTML Demo、开发计划/TodoList、按计划改生产代码。澄清采用 D1/D2/D3：非阻塞非关键先记入
+  status/analysis 本轮不问，仅对影响当前阶段出口的关键 D1/D2 每批 3–5 题成组提问（首选卡片）。
   用户点名 forge-flow / forge-flow-skill / 软件速构，或说「用 forge 流程」「轻量开发流」时使用。
   需要完整前期文档与基线时改用 software-predev-workflow-skill；UI 1:1 跟稿时联动 demo-implement-design。
 ---
 
-# Forge Flow（软件速构）1.0.1
+# Forge Flow（软件速构）1.0.2
 
 权威版本见根目录 `VERSION`；变更见 `CHANGELOG.md`。本文件是阶段调度与通用规则入口。
 
@@ -75,12 +76,13 @@ forge/
 1. **恢复**：读 `forge/status.md`（及当前阶段相关文件）。
 2. **意图**：采集 / 澄清 / 分析 / Demo / 计划 / 实现 / 查询 / 结束。
 3. **最小修改**：只改本轮涉及文件；保留编号与原文。
-4. **澄清门禁**：按 [references/02-clarification.md](references/02-clarification.md) 判 D1/D2/D3；默认每批 3–5 题；**首选集成式卡片提问**。
+4. **澄清门禁**：按 [references/02-clarification.md](references/02-clarification.md) 分流——非阻塞非关键先记入 status/analysis、本轮不问；仅影响当前阶段出口的关键 D1/D2 成组提问（默认每批 3–5；**首选卡片**）。
 5. **反馈**：列出改动文件、阶段、未决与下一步；未写盘须说明。
 
 ## 澄清要点（摘要）
 
-- D1 必须用户确认；D2 可批次提问或受控延期；D3 推导并披露、不主动问。
+- **硬规则**：非阻塞、非关键决策先记入 `status`/`analysis`，本轮不提问；仅对影响当前阶段出口的关键 D1/D2 成组提问。
+- D1 影响出口时必须确认；D2 不影响出口则先记后延；D3 推导并披露、不主动问。
 - 先分析再提问；不重复已确认内容；允许部分回答。
 - 完整规则以 [references/02-clarification.md](references/02-clarification.md) 为准。
 

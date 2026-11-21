@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.2] - 2026-11-21
+
+### Changed
+- 澄清硬规则：非阻塞、非关键决策先记入 `status`/`analysis`，本轮不提问；仅对影响当前阶段出口的关键 D1/D2 成组提问（`references/02-clarification.md`、`SKILL.md`）。
+
 ## [1.0.1] - 2026-11-21
 
 ### Added
