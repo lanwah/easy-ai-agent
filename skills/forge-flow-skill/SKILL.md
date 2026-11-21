@@ -1,15 +1,15 @@
 ---
 name: forge-flow-skill
-version: 1.0.0
+version: 1.0.1
 disable-model-invocation: true
 description: >-
-  轻量软件开发流：需求采集、需求分析、轻量 HTML Demo、开发计划/TodoList、按计划改生产代码。
-  澄清采用 D1/D2/D3，每批 3–5 题并首选卡片式提问。用户点名 forge-flow / forge-flow-skill，
-  或说「用 forge 流程」「轻量开发流」「forge 采集/分析/Demo/计划/实现」时使用。
+  软件速构（forge-flow）：从想法到可交付实现的轻量开发流——需求采集、快速分析与成组澄清、
+  轻量 HTML Demo、开发计划/TodoList、按计划改生产代码。澄清采用 D1/D2/D3，每批 3–5 题并首选卡片式提问。
+  用户点名 forge-flow / forge-flow-skill / 软件速构，或说「用 forge 流程」「轻量开发流」时使用。
   需要完整前期文档与基线时改用 software-predev-workflow-skill；UI 1:1 跟稿时联动 demo-implement-design。
 ---
 
-# Forge Flow（轻量开发流）1.0.0
+# Forge Flow（软件速构）1.0.1
 
 权威版本见根目录 `VERSION`；变更见 `CHANGELOG.md`。本文件是阶段调度与通用规则入口。
 
