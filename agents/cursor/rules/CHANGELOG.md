@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.2] - 2026-11-27
+
+### Changed
+- `codegraph-project-path.mdc`：强化 `codegraph_explore` 参数硬约束——`arguments` 必含非空 `query`，明确禁止 `question`/`prompt`/`q`/`text` 等别名；要求本会话首次调用前 Read MCP 描述符；补「传 question 导致 `query must be a non-empty string`」的 BAD 示例（对应实踩坑）。
+
+## [1.0.1] - 2026-11-25
+
+### Added
+- `ask-question-ui.mdc`：有疑问须用 AskQuestion 卡片 UI；每轮集中 1～5 题；禁止正文编号列表代替选项。
+
 ## [1.0.0] - 2026-11-13
 
 ### Added

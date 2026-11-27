@@ -1,5 +1,5 @@
 ---
-description: 有索引仓库优先 codegraph_explore，且必须传 projectPath
+description: 有索引仓库优先 codegraph_explore；必传 projectPath；arguments 必用非空 query（禁止 question）
 alwaysApply: true
 ---
 
@@ -26,11 +26,14 @@ alwaysApply: true
 
 **禁止**在未 Read 路径表的情况下凭记忆或猜测填写 `projectPath`。
 
-## 调用约定
+## 调用约定（硬约束）
 
-- 跨仓对比：**分次**调用，每次一个 `projectPath`。
-- 参数名用 `query`，不要用 `question` 等非 schema 字段。
-- 返回 `⚠ changed on disk after the last index sync`：对该文件 `Read` 或以磁盘为准；可提示 `codegraph sync`。
+1. **参数名只能是 schema 字段**：`arguments` **必须**含非空字符串 **`query`**；另可有 `projectPath`、`maxFiles`。  
+   - **禁止** `question` / `prompt` / `q` / `text` 等任何别名。  
+   - 传 `question` 而缺 `query` → 服务端报错：`query must be a non-empty string`（工具根本收不到自然语言）。
+2. **本会话首次**调用前：先 **Read** MCP 工具描述符（如 `mcps/user-codegraph/tools/codegraph_explore.json`），核对必填项后再发起；**禁止**凭记忆猜参数名。
+3. 跨仓对比：**分次**调用，每次一个 `projectPath`。
+4. 返回 `⚠ changed on disk after the last index sync`：对该文件 `Read` 或以磁盘为准；可提示 `codegraph sync`。
 
 ```json
 // ✅ GOOD
@@ -41,4 +44,10 @@ alwaysApply: true
 
 // ❌ BAD — 缺 projectPath
 { "query": "MainWindow.xaml.cs" }
+
+// ❌ BAD — 用了 question，服务端看不到 query
+{
+  "question": "screen-call 界面自动刷新机制是什么？",
+  "projectPath": "D:\\Work\\Git\\NIS_SE\\NIS_Gch_SE\\React\\nursing-mcs-transfusion"
+}
 ```

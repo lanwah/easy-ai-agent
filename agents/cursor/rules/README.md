@@ -1,5 +1,5 @@
 ---
-version: 1.0.0
+version: 1.0.2
 ---
 
 # lazy-project-rules
@@ -24,8 +24,9 @@ version: 1.0.0
 |------|--------|------|
 | [`coding-principles.mdc`](coding-principles.mdc) | `alwaysApply` | DRY（含与「最小改动」边界）、开闭原则、组合优于继承 |
 | [`web-nullish-vs-zero.mdc`](web-nullish-vs-zero.mdc) | `**/*.{ts,tsx,js,jsx,vue,svelte,html}` | 无值 vs `0`/`""`/`false`；`== null` / `??`，禁止 `\|\|` / `!value` |
-| [`codegraph-project-path.mdc`](codegraph-project-path.mdc) | `alwaysApply` | 有索引先 `codegraph_explore` + 必传 `projectPath`；**首次 explore 前 Read** [`references/codegraph-project-paths.md`](references/codegraph-project-paths.md)（及可选 `local.mdc`） |
+| [`codegraph-project-path.mdc`](codegraph-project-path.mdc) | `alwaysApply` | 有索引先 `codegraph_explore` + 必传 `projectPath`；`arguments` **必用非空 `query`（禁 `question`）**；首次前 Read 路径表与 MCP 描述符 |
 | [`agent-coordinator-runtime.mdc`](agent-coordinator-runtime.mdc) | `alwaysApply` | **薄门禁**（**仅手动**进入协调 + 锁开时硬禁止）；流程全文在 Skill |
+| [`ask-question-ui.mdc`](ask-question-ui.mdc) | `alwaysApply` | 待确认须 **AskQuestion 卡片**；每轮集中 **1～5 题**，禁止正文编号代替 |
 
 协调流程细则与用户 Skill：`%USERPROFILE%\.agents\skills\agent-coordinator\SKILL.md`；验收子 Agent：`%USERPROFILE%\.cursor\agents\coordinator-verifier.md`。
 
