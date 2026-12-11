@@ -63,15 +63,14 @@
 
 ## 8. 项目看板与任务台账质量检查（V2.4）
 
-- [ ] `project.md` 六个固定章节完整，阶段/任务/决策/风险摘要可追溯，且只有一个可执行下一步。
-- [ ] `Task_Board.md` 的 TASK 编号唯一且不复用，必填字段、状态和完成条件齐全。
-- [ ] TASK 类型使用统一枚举；`CUSTOM:<名称>` 已在项目扩展类型表登记且定义清楚。
+- [ ] 执行层已由 `project-board-init` ≥ 1.5.0 安装或已记录旧 schema 兼容债；`project.md` 六节完整，「当前状态」含阶段名与本阶段计划链接，下一步恰一项。
+- [ ] `Task_Board.md` 的 TASK 编号唯一且不复用；门禁列与状态历史符合目标仓 `references/task-management.md`（可访问时已跑 `Test-ProjectBoard.ps1`）。
 - [ ] 风险台账存在或已明确标记不适用；RISK 编号唯一，登记字段完整；初筛结论、紧迫程度和评估节点按要求记录；概率/影响/等级/完整应对仅在完整评估节点到期时要求，不得因登记初期待评估直接判 WARNING。
-- [ ] BLOCKED 有原因；DONE 有完成证据并关联 `plans/done.md`；DONE 不留在活跃区。
-- [ ] `Project_Status.md` 是阶段状态唯一权威源；看板阶段摘要一致。
+- [ ] BLOCKED 有原因；DONE 有完成证据并关联 `plans/done.md`。
+- [ ] `Project_Status.md` 管理评审/批准/基线；与 `project.md` 当前阶段可核对；门禁放行或任务完成不自动等于 `APPROVED` / `BASELINED`。
 - [ ] TASK 对 RAW/Q/ADR/CR/RISK/AC 的引用有效；TASK 不替代专业台账。
 - [ ] Git 不可访问时标记 `NOT_CHECKED`，不得推断 PASS。
-- [ ] 任务完成、阶段评审、用户批准、基线建立分别记录。
+- [ ] 门禁放行、阶段评审、用户批准、基线建立分别记录。
 - [ ] 检查为只读，不自动修复或更改状态。
 
 权威状态冲突、重复编号、DONE 无证据或缺归档标记 FAIL；资料不可访问标记 NOT_CHECKED。

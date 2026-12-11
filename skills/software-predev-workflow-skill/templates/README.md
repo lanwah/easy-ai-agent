@@ -41,13 +41,14 @@
 
 | 逻辑模板名 | 模板源文件 | 用途 | 项目实例化路径 |
 |---|---|---|---|
-| `Project_Board.md` | `project.md` | 六节项目管理摘要 | 根目录 `project.md` |
-| `Task_Board.md` | `Task_Board.md` | 统一执行任务台账 | 根目录 `Task_Board.md` |
-| `Done_Tasks.md` | `done.md` | 已完成任务追加归档 | `plans/done.md` |
 | `Consistency_Check_Report.md` | `项目一致性检查报告模板.md` | 只读一致性检查报告 | `docs/00_Project_Management/` 或 `docs/04_Reviews/` |
 | `Risk_Register.md` | `风险台账模板.md` | 风险识别、评估、应对、接受和关闭记录 | `docs/00_Project_Management/Risk_Register.md` |
 
-上述为项目管理记录例外；正式研发文档仍放在 `docs/`。
+### V2.7 变更：执行层看板模板已退役
+
+`project.md`、`Task_Board.md`、`done.md` 在本目录仅保留 DEPRECATED 占位，**不得**再实例化为新项目权威源。新项目与升级一律委托合集内 `project-board-init` ≥ 1.5.0（含 `plans/stage-*.md`、门禁列与检查脚本）。边界见 `../references/09-project-board-and-task-management.md`。
+
+上述执行层文件仍为项目管理记录例外；正式研发文档仍放在 `docs/`。
 
 
 ## V2.5 风险管理更新

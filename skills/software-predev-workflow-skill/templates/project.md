@@ -1,28 +1,13 @@
-# Project Board
+# DEPRECATED — 请使用 project-board-init
 
-## 1. 项目目标
-- 项目名称：
-- 项目目标（最多 3 句）：
+自 software-predev-workflow **V2.7.0** 起，根目录 `project.md` **不再**由本模板实例化。
 
-## 2. 当前状态
-- 当前阶段：以 `Project_Status.md` 为准
-- 阶段状态：以 `Project_Status.md` 为准
-- 当前需求/设计基线：引用权威记录
-- 活跃任务数：以 `Task_Board.md` 为准
-- 阻塞任务数：以 `Task_Board.md` 为准
+请使用合集内 `project-board-init`（≥ 1.5.0）安装：
 
-## 3. 关键决策
-- 仅列仍有效且有用户确认依据的决策；没有则写暂无。
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "{project-board-init}/scripts/Install-ProjectBoard.ps1" -RepoRoot "<RepoRoot>" -Preview
+```
 
-## 4. 待办事项
-- 仅列未完成 TASK；没有则写暂无。
-
-## 5. 风险
-- 仅列当前有效风险并关联 RISK；没有则写暂无。
-
-## 6. 下一步
-- 下一步行动（必须且只能一项）：
-- 依据/关联 TASK 或待用户决定：
-- 完成判据：
-
-维护规则：本文件仅为管理摘要，不是阶段/任务/决策/风险权威台账。
+权威模板：`skills/project-board-init/templates/project.md`  
+规范：`skills/project-board-init/references/task-management.md`  
+与本工作流的边界：`../references/09-project-board-and-task-management.md`

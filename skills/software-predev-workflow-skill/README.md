@@ -1,19 +1,19 @@
-# 软件前期研发工作流技能包 V2.6.1
+# 软件前期研发工作流技能包 V2.7.0
 
 ## 本版本
 
-V2.6.1 在 V2.6.0 基础上修正决策分级、澄清记录与阶段门禁之间的口径，并修复模板字段及版本索引；V2.6.0 在 V2.5.0 基础上增加 D1/D2/D3 决策分级与决策导向澄清机制，优化提问准入、集中提问、AI 推导/假设、延期管理和阶段门禁。保留 V2.5 三层风险管理、V2.4 看板/任务管理与只读一致性检查、V2.3 Demo/Git、V2.2 澄清追踪、P0-P4 阶段门禁、需求基线保护和全部历史常用命令。
+V2.7.0 将执行层看板与任务台账委托合集内 `project-board-init` ≥ 1.5.0（门禁列、阶段计划、放行与问题记录重识别）；本包保留 `Project_Status` 审批/基线层与专业台账、Demo、风险、D1/D2/D3。门禁放行不等于用户批准或正式基线。保留 V2.6 决策分级、V2.5 三层风险、V2.3 Demo/Git、V2.2 澄清追踪、P0-P4 与全部历史常用命令。
 
 ## 目录
 
 - `SKILL.md`：技能入口、手动触发、阶段调度和通用规则。
-- `references/`：12 份可执行详细规范，按阶段读取；风险规则唯一详细来源为 `11-risk-management.md`；决策导向澄清统一规范为 `12-decision-focused-clarification.md`。
-- `templates/`：项目初始化、状态、看板、任务、需求、问题、决策、变更、风险、追踪、SRS、设计、评审、Demo 及一致性检查模板源文件；风险模板按三层机制更新。
+- `references/`：12 份可执行详细规范，按阶段读取；看板执行层边界见 `09-project-board-and-task-management.md`；风险规则唯一详细来源为 `11-risk-management.md`；决策导向澄清统一规范为 `12-decision-focused-clarification.md`。
+- `templates/`：项目初始化、状态、需求、问题、决策、变更、风险、追踪、SRS、设计、评审、Demo 及一致性检查模板源文件；根目录看板三模板已 DEPRECATED，改由 `project-board-init` 安装。
 - `CHANGELOG.md`：版本变更记录摘要（持续保留在根目录）。
 - `reports/`：按版本归档升级方案、升级核对报告、复核报告和验收测试矩阵；规则与索引见 `reports/README.md`。
 - `audit-baselines/`：历史关键文件基准快照及文本对照证据（只用于审计，不参与项目初始化；不与升级报告混放）。
 
-技能包 `templates/` 是模板源目录。正式研发文档模板按需复制到项目的 `docs/templates/`；V2.4 管理模板分别实例化为根目录 `project.md`、根目录 `Task_Board.md` 和 `plans/done.md`，不得统一复制到 `docs/templates/`。模板的中文源文件与英文逻辑名对应关系见 [templates/README.md](templates/README.md)。已有项目不会被自动覆盖模板。
+技能包 `templates/` 是模板源目录。正式研发文档模板按需复制到项目的 `docs/templates/`。执行层 `project.md`、`Task_Board.md`、`plans/stage-*.md`、`plans/done.md` 由 `project-board-init` 安装，不得用手拷本包旧看板模板代替。模板的中文源文件与英文逻辑名对应关系见 [templates/README.md](templates/README.md)。已有项目不会被自动覆盖模板。
 
 **说明：** 项目初始化时不会把 `SKILL.md` 装进项目目录。日常在项目里做只读查询时，以本 README 的「常用命令」为准即可；完整阶段规则仍在技能包的 `SKILL.md` / `references/`。
 
@@ -145,33 +145,38 @@ V2.2 在 V2.1 全部目录、规则、模板和常用命令基础上增加独立
 **V2.2 强制规则：** 每次向用户提出澄清问题或重新提交选项时，助手必须给出推荐及理由，并标注置信度、依据和未知条件；证据不足时仍给出当前最佳建议但标注低置信度。推荐不等于用户决定。所有用户回答、选项调整和改选均追加保存，不覆盖历史；只有用户明确确认的内容才能进入正式需求/设计基线。
 
 
-## V2.4 增补：项目看板与统一任务管理
+## V2.4 增补 / V2.7 委托：项目看板与统一任务管理
 
-V2.4 增加根目录 `project.md`（只读管理摘要）、`Task_Board.md`（执行任务唯一权威台账）和 `plans/done.md`（DONE 任务追加归档）。阶段状态仍以 `docs/00_Project_Management/Project_Status.md` 为唯一权威源。根目录管理文件和 plans 归档是管理记录例外，不改变正式研发文档统一放在 `docs/` 的原则。
+V2.4 引入根目录看板与任务台账。自 **V2.7.0** 起，执行层改由合集内 `project-board-init` ≥ 1.5.0 安装维护：`project.md`（含本阶段计划链接）、`Task_Board.md`（含门禁列）、`plans/stage-*.md`、`plans/done.md`。审批/基线仍以 `docs/00_Project_Management/Project_Status.md` 为准。门禁放行与任务完成均不自动等于用户批准或建立基线。详见 `references/09-project-board-and-task-management.md`。
 
-任务使用唯一且不复用的 `TASK-001` 编号；DONE 必须有验收证据并归档。任务类型统一使用 `REQUIREMENTS`、`DESIGN`、`DEVELOPMENT`、`TESTING`、`DOCUMENTATION`、`REVIEW`、`PROJECT_MANAGEMENT`、`RISK_MITIGATION`、`RELEASE`、`OTHER`；项目扩展类型须以 `CUSTOM:<名称>` 格式登记在 `Task_Board.md`。任务完成不代表阶段完成、用户批准或建立基线。风险使用独立风险台账，推荐实例路径为 `docs/00_Project_Management/Risk_Register.md`，模板源为 `templates/风险台账模板.md`。已有项目先扫描，未经批准不得覆盖或迁移。详见 `references/09-project-board-and-task-management.md`。
+风险使用独立风险台账，推荐实例路径为 `docs/00_Project_Management/Risk_Register.md`，模板源为 `templates/风险台账模板.md`。已有项目先扫描；看板升级走 Upgrade 预览，未经批准不得覆盖或迁移。
 
-### V2.4 新增命令
+### 看板与任务命令
 
 | 说法示例 | 作用 | 边界 |
 |---|---|---|
-| `查看项目看板` | 查看六节管理摘要 | 只读 |
-| `查看任务列表` | 查看活跃任务、状态和阻塞 | 只读 |
+| `查看项目看板` | 查看六节管理摘要与本阶段计划链接 | 只读 |
+| `查看任务列表` | 查看活跃任务、状态、门禁和阻塞 | 只读 |
 | `查看任务详情 TASK-xxx` | 查看完成条件、证据和关联 | 只读 |
 | `查看已完成任务` | 查询完成归档 | 只读 |
 | `新增任务：...` | 创建有明确执行目标和验收条件的任务 | 写入台账 |
-| `更新任务 TASK-xxx：...` | 更新任务状态/字段并追加历史 | 写入台账 |
+| `更新任务 TASK-xxx：...` | 更新任务状态/门禁/字段并追加历史 | 写入台账 |
 | `完成任务 TASK-xxx` | 检查完成条件、证据并追加归档 | 不代表阶段批准 |
-| `执行项目一致性检查` | 检查看板、任务、阶段、关联和 Git 信息 | 自动只读，不修复 |
+| `申请阶段放行` / `放行当前阶段` | 核对门禁收口并经用户确认切换执行层阶段 | 不等于 APPROVED/BASELINED |
+| `执行项目一致性检查` | 执行层检查器 + 审批层/专业台账检查 | 自动只读，不修复 |
 
 一致性检查结果为 `PASS`、`WARNING`、`FAIL` 或 `NOT_CHECKED`。
 
-**强制自动检查触发点：** 新项目初始化完成后；已有项目扫描/接管交接后；TASK 新增后、TASK 任意字段修改后、TASK 状态变化后、TASK 关联关系变化后、DONE 任务从活跃区移入 `plans/done.md` 归档后；`Project_Status.md` 当前阶段发生变化后，或阶段状态发生变化后（任一变化均独立触发检查）；提交阶段评审前；每轮实质工作结束前。多个触发点可合并为一次检查，但必须覆盖并报告全部触发项。检查只读，不自动修复；文件或 Git 不可访问时标记 `NOT_CHECKED`，不得静默跳过或记为 `PASS`。
+**强制自动检查触发点：** 新项目初始化/看板安装完成后；已有项目扫描/接管交接后；TASK 新增/字段/状态/门禁/关联变化后；DONE 归档后；`project.md` 阶段或计划链接变化后；`Project_Status.md` 当前阶段或阶段状态变化后；申请门禁放行前；提交阶段评审前；每轮实质工作结束前。多个触发点可合并为一次检查，但必须覆盖并报告全部触发项。检查只读，不自动修复；文件或 Git 不可访问时标记 `NOT_CHECKED`，不得静默跳过或记为 `PASS`。旧 V2.4 schema 记兼容债 WARNING。
+
+## V2.7.0 更新说明
+
+当前技能版本：**V2.7.0**。执行层看板委托 `project-board-init` ≥ 1.5.0；本包看板三模板 DEPRECATED。保留 V2.6.1 及更早规则与常用命令。
 
 ## V2.6.1 更新说明
 
-当前技能版本：**V2.6.1**。本次修正统一 D1/D2/D3 与 V2.2 澄清记录的边界，明确记录完整性、决策完成度、阶段阻塞性、延期有效性四个独立维度；将决策分级接入 CR 流程；统一 CLQ/Q/ADR 模板字段与状态边界；修正版本标题和报告索引。保留 V2.6.0 历史版本及原有常用命令。
+历史版本：**V2.6.1**。统一 D1/D2/D3 与 V2.2 澄清记录边界；决策分级接入 CR；统一 CLQ/Q/ADR 模板字段。
 
 ## V2.6.0 更新说明
 
-当前技能版本：**V2.6.0**。本版本采用 D1/D2/D3 决策分级优化需求澄清效率，详见 `references/12-decision-focused-clarification.md`。本次升级保留原有使用说明和常用命令；V2.2 全过程记录、V2.3 Demo、V2.4 看板/只读一致性检查、V2.5 三层风险机制继续有效。
+历史版本：**V2.6.0**。采用 D1/D2/D3 决策分级优化需求澄清效率，详见 `references/12-decision-focused-clarification.md`。

@@ -48,9 +48,9 @@
 
 如果当前会话无法访问仓库或执行 Git 命令，应向用户索取最新 `git status`、`git log`、`git tag -n` 等输出或相关记录，并明确状态尚未验证；不得声称已经检查仓库状态。
 
-## 8. V2.4 看板与任务连续性恢复
+## 8. V2.7 看板与任务连续性恢复
 
-恢复项目时读取根目录 `project.md`、`Task_Board.md`、`plans/done.md`（若存在），以及原有 Project_Status 和专业台账。阶段以 Project_Status 为准，任务以 Task_Board 为准，完成归档以 done.md 核对；project.md 仅作摘要。发现冲突先报告，不自动修复。恢复最后处理 TASK、阻塞、依赖、完成证据、RAW/Q/ADR/CR/RISK/AC 和 Git Commit/Tag（若可验证）。会话结束时判断本轮是否产生需跨会话跟踪的任务，追加状态历史和完成证据；不得把每条对话机械创建为任务。
+恢复项目时读取根目录 `project.md`、当前阶段 `plans/stage-*.md`（若存在）、`Task_Board.md`、`plans/done.md`（若存在），以及 `Project_Status.md` 和专业台账。执行层：任务字段/状态/门禁以 `Task_Board.md` 为准，阶段导航以 `project.md` → 本阶段计划为准。审批层：评审/批准/基线以 `Project_Status.md` 为准。两侧阶段名不一致时先报告，不自动修复。若仍为 V2.4 旧 schema（无门禁列/无阶段计划），标记兼容债并提示经用户授权升级 `project-board-init` ≥ 1.5.0。恢复最后处理 TASK、门禁收口、阻塞、依赖、完成证据、RAW/Q/ADR/CR/RISK/AC 和 Git Commit/Tag（若可验证）。会话结束时判断本轮是否产生需跨会话跟踪的任务，追加状态历史和完成证据；不得把每条对话机械创建为任务。
 
 ## V2.6 澄清决策跨会话恢复
 

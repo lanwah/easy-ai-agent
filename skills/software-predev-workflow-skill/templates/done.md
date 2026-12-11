@@ -1,6 +1,8 @@
-# Completed Task Archive
+# DEPRECATED — 请使用 project-board-init
 
-只追加满足完成条件且有可验证证据的 DONE 任务。不得删除或覆盖历史；CANCELLED/DEFERRED 不进入本归档。
+自 software-predev-workflow **V2.7.0** 起，`plans/done.md` **不再**由本模板实例化。
 
-| TASK_ID | 任务名称 | 主阶段 | 完成日期 | 验收条件摘要 | 完成证据位置 | 关联编号 | Git Commit | Git Tag |
-|---|---|---|---|---|---|---|---|---|
+请使用合集内 `project-board-init`（≥ 1.5.0）安装。
+
+权威模板：`skills/project-board-init/templates/done.md`  
+与本工作流的边界：`../references/09-project-board-and-task-management.md`

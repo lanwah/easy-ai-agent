@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.7.0] - 2026-12-11
+
+### Added
+- 执行层看板与任务台账正式委托合集内 `project-board-init` ≥ 1.5.0（门禁列、`plans/stage-*.md`、放行与「问题记录」重识别、Install/Upgrade/Test 脚本）。
+- `SKILL.md` §22 与 `references/09` 分层权威表：执行层 vs 审批/基线层（`Project_Status` + 专业台账）。
+- 一致性检查增加执行层脚本优先、门禁放行前触发、旧 V2.4 schema 兼容债 WARNING。
+- `reports/V2.7/V2.7.0_升级实施说明.md` 归档本轮对齐说明。
+
+### Changed
+- P0 初始化改为 Preview → 确认 → Install；禁止手拷本包旧 `project.md` / `Task_Board.md` / `done.md` 作为新项目权威源。
+- `references/01`、`02`、`05`、`07`、`08`、`09`、`10` 与 `SKILL.md` §5/§16/§17：废止「任务与阶段完全独立」表述，改为「门禁收口 + 审批独立」。
+- 本包 `templates/project.md`、`Task_Board.md`、`done.md` 改为 DEPRECATED 占位；`templates/README.md` 标明退役。
+
+### Compatibility
+- 已有 V2.4 看板项目可继续只读运行并记 WARNING；升级须用户授权后走 `Upgrade-ProjectBoard.ps1`。
+- `project-board-init` 与合集根版本本次不联动升版。
+- 保留 V2.2 澄清、V2.3 Demo、V2.5 风险、V2.6 D1/D2/D3 及审批/基线规则。
+
 ## [2.6.1] - 2026-11-14
 
 ### Fixed

@@ -1,12 +1,12 @@
 ---
-version: 2.6.1
+version: 2.7.0
 name: software-predev-workflow
-description: V2.6.1 软件项目前期研发工作流。支持新项目标准初始化、已有项目扫描接管、需求采集与分析、概要设计、详细设计、可交互网页设计 Demo、Git 里程碑版本管理、评审基线、变更追踪和跨会话恢复。用户明确说“初始化软件项目”“启动软件前期研发流程”“使用软件研发工作流”等指令时手动触发。
+description: V2.7.0 软件项目前期研发工作流。支持新项目标准初始化、已有项目扫描接管、需求采集与分析、概要设计、详细设计、可交互网页设计 Demo、Git 里程碑版本管理、评审基线、变更追踪和跨会话恢复；执行层看板与任务台账委托 project-board-init ≥1.5.0。用户明确说“初始化软件项目”“启动软件前期研发流程”“使用软件研发工作流”等指令时手动触发。
 ---
 
-# 软件前期研发工作流技能 V2.6.1
+# 软件前期研发工作流技能 V2.7.0
 
-本文件是技能入口、阶段调度和通用规则。执行具体阶段时，必须读取下方映射中的参考文件；模板源文件位于 `templates/`。正式研发文档统一放在项目根目录 `docs/` 下。V2.4 根目录 `project.md`、`Task_Board.md` 和 `plans/done.md` 是项目管理记录例外。风险管理采用 V2.5 三层机制，详细规则见 `references/11-risk-management.md`。
+本文件是技能入口、阶段调度和通用规则。执行具体阶段时，必须读取下方映射中的参考文件；模板源文件位于 `templates/`。正式研发文档统一放在项目根目录 `docs/` 下。根目录 `project.md`、`Task_Board.md`、`plans/stage-*.md` 和 `plans/done.md` 是项目管理记录例外，自 V2.7 起由合集内 `project-board-init`（≥ 1.5.0）安装与维护。风险管理采用 V2.5 三层机制，详细规则见 `references/11-risk-management.md`。
 
 ## 参考规范读取映射
 
@@ -61,17 +61,20 @@ description: V2.6.1 软件项目前期研发工作流。支持新项目标准初
 
 先区分新项目和已有项目：
 
-- **新项目**：创建标准目录、项目章程、项目状态、文档清单和初始台账；按需复制模板到项目 `docs/templates/`。
-- **已有项目**：先扫描目录、代码、文档、已有台账、当前基线和技术栈；输出现状、缺失项、冲突与风险。未经用户确认，不移动、覆盖、重命名或删除任何既有内容。
+- **新项目**：创建 `docs/` 与代码骨架、项目章程、`Project_Status`、文档清单和专业台账；按需复制正式研发模板到 `docs/templates/`；**执行层看板必须委托 `project-board-init` ≥ 1.5.0**（Preview → 确认 → Install），不得手拷本包旧看板模板。
+- **已有项目**：先扫描目录、代码、文档、已有台账、看板 schema、当前基线和技术栈；输出现状、缺失项、冲突与风险。看板升级走 `Upgrade-ProjectBoard.ps1` 预览。未经用户确认，不移动、覆盖、重命名或删除任何既有内容。
 
 默认结构：
 
 ```text
 <ProjectName>/
-├── project.md                  # 项目摘要看板
-├── Task_Board.md               # 统一任务台账
+├── project.md                  # 项目摘要看板（含本阶段计划链接）
+├── Task_Board.md               # 统一任务台账（含门禁列）
+├── references/task-management.md
 ├── plans/
+│   ├── stage-<阶段>.md         # 各阶段推进计划
 │   └── done.md                 # 已完成任务归档
+├── .cursor/rules/project-board.mdc
 ├── docs/
 │   ├── README.md
 │   ├── templates/
@@ -94,7 +97,7 @@ description: V2.6.1 软件项目前期研发工作流。支持新项目标准初
 
 技术栈已有约定时优先遵循生态惯例。`assets/`、`tools/` 可按需创建。已有项目缺少目录时先报告；只有用户确认迁移/补齐范围后才执行。
 
-初始化不得自动生成正式 SRS 或设计基线。用户已经提供的需求描述应作为首批原始需求登记。初始化完成不等于需求确认。
+初始化不得自动生成正式 SRS 或设计基线。用户已经提供的需求描述应作为首批原始需求登记。初始化完成不等于需求确认。门禁放行不等于阶段批准或基线。
 
 ## 6. 编号与状态
 
@@ -171,17 +174,17 @@ P4 仅在概要设计获用户明确批准后开始；按模块定义边界、�
 
 该机制覆盖 P1 业务需求与功能行为、P2 需求边界/业务规则/异常处理/验收标准、P3 架构与技术方案/模块/数据方案、P4 接口/数据结构/算法/异常处理。跨会话必须恢复全部问题版本、选项、推荐、历次回答、讨论、改选和最终状态，不得只恢复最终结论。
 
-## 16. 项目看板与任务管理（V2.4）
+## 16. 项目看板与任务管理（V2.7）
 
-根目录 `project.md` 是只读摘要；根目录 `Task_Board.md` 是 TASK 字段、状态和历史唯一权威源；`docs/00_Project_Management/Project_Status.md` 是阶段状态唯一权威源；`plans/done.md` 是 DONE 任务追加归档。详见 `references/09-project-board-and-task-management.md`。
+执行层委托合集内 `project-board-init` ≥ 1.5.0：`project.md`（含本阶段计划链接）、`Task_Board.md`（TASK 字段/状态/门禁/历史唯一权威）、`plans/stage-<阶段>.md`、`plans/done.md`。审批层仍以 `docs/00_Project_Management/Project_Status.md` 管理评审/批准/基线。边界与同步规则见 `references/09-project-board-and-task-management.md`。
 
-新项目按模板创建；已有项目先扫描，未经批准不得覆盖、迁移、重命名或删除。任务使用永不复用的 TASK 编号，具备明确执行目标和可验证完成条件；DONE 必须有证据并归档。任务类型使用统一枚举：`REQUIREMENTS`、`DESIGN`、`DEVELOPMENT`、`TESTING`、`DOCUMENTATION`、`REVIEW`、`PROJECT_MANAGEMENT`、`RISK_MITIGATION`、`RELEASE`、`OTHER`。项目确需扩展时使用 `CUSTOM:<名称>`，并在 `Task_Board.md` 的“项目扩展任务类型”表中登记定义后方可使用。任务完成不等于阶段完成、用户批准或基线建立。TASK 可关联 RAW/Q/ADR/CR/RISK/AC 及 Git Commit/Tag，但不替代专业台账或 Git 审批证据。风险由独立风险台账管理，推荐路径为 `docs/00_Project_Management/Risk_Register.md`。每轮实质工作结束时同步任务状态、证据、阻塞和唯一下一步；无法写入时标记待保存。
+新项目必须走该技能 Install（先 Preview）；已有项目先扫描，升级走 Upgrade 预览，未经批准不得覆盖、迁移、重命名或删除。任务编号、状态、门禁、放行与「问题记录」重识别以目标仓 `references/task-management.md` 为准。门禁收口且用户确认后可切换执行层阶段；**门禁放行、任务完成均不等于**用户批准或建立基线。TASK 可关联 RAW/Q/ADR/CR/RISK/AC 及 Git Commit/Tag，但不替代专业台账或 Git 审批证据。风险由独立风险台账管理，推荐路径为 `docs/00_Project_Management/Risk_Register.md`。每轮实质工作结束时同步任务状态、证据、阻塞和唯一下一步；无法写入时标记待保存。
 
-## 17. 项目一致性检查（V2.4）
+## 17. 项目一致性检查（V2.7）
 
-按 `references/10-project-consistency-check.md` 在规定触发点**强制自动执行**只读检查，不得将其作为“按需”或可跳过步骤。触发点包括：新项目初始化完成后、已有项目扫描/接管交接后、TASK 新增后、TASK 任意字段修改后、TASK 状态变化后、TASK 关联关系变化后、DONE 任务从活跃区移入 `plans/done.md` 归档后、`Project_Status.md` 当前阶段发生变化后或阶段状态发生变化后（任一变化均独立触发检查）、阶段评审提交前、每轮实质工作结束前。一次操作同时命中多个触发点时，可合并为一次检查，但必须覆盖全部触发项。
+按 `references/10-project-consistency-check.md` 在规定触发点**强制自动执行**只读检查，不得将其作为“按需”或可跳过步骤。执行层优先运行 `project-board-init` 的 `Test-ProjectBoard.ps1`；再检查 `Project_Status` 与专业台账。触发点包括：新项目初始化/看板安装完成后、已有项目扫描/接管交接后、TASK 新增/字段/状态/门禁/关联变化后、DONE 归档后、`project.md` 阶段或计划链接变化后、`Project_Status.md` 当前阶段或阶段状态变化后、申请门禁放行前、阶段评审提交前、每轮实质工作结束前。一次操作同时命中多个触发点时，可合并为一次检查，但必须覆盖全部触发项。
 
-结果为 `PASS`、`WARNING`、`FAIL`、`NOT_CHECKED`。检查不得自动修复文件、改变任务/阶段状态或操作 Tag；冲突只报告并等待用户决定。Git 或文件不可访问时如实标记 `NOT_CHECKED`，不得静默跳过或记为 `PASS`。每次触发均应在响应中说明检查范围和结果；无法执行时说明原因及未检查项。
+结果为 `PASS`、`WARNING`、`FAIL`、`NOT_CHECKED`。检查不得自动修复文件、改变任务/阶段状态或操作 Tag；冲突只报告并等待用户决定。Git 或文件不可访问时如实标记 `NOT_CHECKED`，不得静默跳过或记为 `PASS`。旧 V2.4 schema 记兼容债 WARNING。每次触发均应在响应中说明检查范围和结果；无法执行时说明原因及未检查项。
 
 ## 18. 技能包升级报告归档（V2.4 维护规范）
 
@@ -223,3 +226,10 @@ D1/D2 实际向用户提问时，V2.2 的全过程追加式记录要求完整保
 - 澄清记录完整性、决策完成度、阶段阻塞性、延期有效性是四个独立维度。记录完整不等于决策已解决；决策未解决也不必然阻断所有工作。所有实际提出的问题仍须完整保留 V2.2 历史。
 - D1/D2 才创建 Q/CLQ；D3 不创建 Q/CLQ，应在 RAW 关联说明、SRS 推导标记或设计假设记录中披露。D 等级、决策处理状态、RAW/Q/ADR/阶段状态分别管理，不互相替代。
 - 需求、设计、阶段评审、基线及 CR 流程均执行相同决策分级原则；CR 不能绕过 D1/D2/D3 判级或用户批准。
+
+## 22. V2.7 执行层看板委托 project-board-init
+
+- 执行层（看板、任务、门禁、阶段计划、done 归档、结构检查脚本）委托合集内 `project-board-init` ≥ 1.5.0；本技能不并行维护其 schema。
+- 审批层（`Project_Status` 评审/批准/基线）与专业台账、Demo、风险、D1/D2/D3 仍由本技能规范；门禁放行不得推定为 `APPROVED` / `BASELINED`。
+- P0 初始化必须先 Preview 再 Install；已有项目升级必须先 Upgrade 预览；冲突与旧 V2.4 schema 先报告。
+- 权威边界与同步表见 `references/09-project-board-and-task-management.md`；一致性检查见 `references/10-project-consistency-check.md`。
