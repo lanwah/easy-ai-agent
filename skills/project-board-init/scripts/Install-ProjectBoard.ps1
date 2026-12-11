@@ -39,6 +39,73 @@ function Merge-ProjectBoardTaskHistory {
   }
   return ($ExistingText.TrimEnd() + "`r`n`r`n" + $section + "`r`n")
 }
+function Test-ProjectBoardHasGateColumn {
+  param([string]$Text)
+  $inTaskList = $false
+  foreach ($line in ($Text -split "`r?`n")) {
+    if ($line.Trim() -eq '## 任务列表') { $inTaskList = $true; continue }
+    if ($inTaskList -and $line -match '^##\s+') { break }
+    if ($inTaskList -and $line -match '^\|\s*Task ID\s*\|') {
+      return ($line -match '\|\s*门禁\s*\|')
+    }
+  }
+  return $false
+}
+function Merge-ProjectBoardGateColumn {
+  param([string]$ExistingText)
+  if (Test-ProjectBoardHasGateColumn -Text $ExistingText) { return $ExistingText }
+  $lines = $ExistingText -split "`r?`n", -1
+  $out = New-Object System.Collections.Generic.List[string]
+  $inTaskList = $false
+  foreach ($line in $lines) {
+    if ($line.Trim() -eq '## 任务列表') {
+      $inTaskList = $true
+      [void]$out.Add($line)
+      continue
+    }
+    if ($inTaskList -and $line -match '^##\s+') { $inTaskList = $false }
+    if ($inTaskList -and $line -match '^\|\s*Task ID\s*\|') {
+      $cells = @($line.Trim('|').Split('|') | ForEach-Object { $_.Trim() })
+      $statusIdx = [array]::IndexOf($cells, '状态')
+      if ($statusIdx -lt 0) { throw 'Task_Board header is missing 状态 column; cannot insert 门禁.' }
+      $newCells = New-Object System.Collections.Generic.List[string]
+      for ($i = 0; $i -lt $cells.Count; $i++) {
+        [void]$newCells.Add($cells[$i])
+        if ($i -eq $statusIdx) { [void]$newCells.Add('门禁') }
+      }
+      [void]$out.Add('| ' + ($newCells -join ' | ') + ' |')
+      continue
+    }
+    if ($inTaskList -and $line -match '^\|[-:\s|]+\|?\s*$') {
+      $sepCells = @($line.Trim('|').Split('|') | ForEach-Object { $_.Trim() })
+      if ($sepCells.Count -ge 6) {
+        $newSep = New-Object System.Collections.Generic.List[string]
+        for ($i = 0; $i -lt $sepCells.Count; $i++) {
+          [void]$newSep.Add('---')
+          if ($i -eq 5) { [void]$newSep.Add('---') }
+        }
+        [void]$out.Add('|' + ($newSep -join '|') + '|')
+      } else {
+        [void]$out.Add($line)
+      }
+      continue
+    }
+    if ($inTaskList -and $line -match '^\|' -and $line -notmatch 'Task ID') {
+      $cells = @($line.Trim('|').Split('|') | ForEach-Object { $_.Trim() })
+      if ($cells.Count -eq 14 -and $cells[0] -notmatch '^[-: ]+$') {
+        $newCells = New-Object System.Collections.Generic.List[string]
+        for ($i = 0; $i -lt $cells.Count; $i++) {
+          [void]$newCells.Add($cells[$i])
+          if ($i -eq 5) { [void]$newCells.Add('否') }
+        }
+        [void]$out.Add('| ' + ($newCells -join ' | ') + ' |')
+        continue
+      }
+    }
+    [void]$out.Add($line)
+  }
+  return ($out -join "`r`n")
+}
 function Get-CanonicalTargetPath {
   param([string]$RelativePath)
   Assert-ProjectBoardNoReparsePoint -Root $RepoRoot -RelativePath $RelativePath
@@ -117,13 +184,21 @@ foreach ($rel in $allPaths) {
 }
 
 $templateDir = Join-Path $SkillDir 'templates'
-$requiredTemplates = @('project-board.mdc','project.md','Task_Board.md','done.md')
+$requiredTemplates = @('project-board.mdc','project.md','Task_Board.md','done.md','stage-plan.md')
 foreach ($name in $requiredTemplates) { if (-not (Test-Path -LiteralPath (Join-Path $templateDir $name) -PathType Leaf)) { throw "Required template missing: $name" } }
 $taskGuideSource = Join-Path $SkillDir 'references\task-management.md'
 if (-not (Test-Path -LiteralPath $taskGuideSource -PathType Leaf)) { throw "Required task guide missing: $taskGuideSource" }
 
+$defaultStages = Get-ProjectBoardStringList (Get-ProjectBoardValue $config 'defaultStages' @('需求采集','需求分析','概要设计','详细设计','开发','测试','发布'))
+if ($defaultStages.Count -eq 0) { throw 'defaultStages must contain at least one stage name.' }
+foreach ($stageName in $defaultStages) {
+  if ([string]::IsNullOrWhiteSpace($stageName)) { throw 'defaultStages entries must be non-empty.' }
+  if ($stageName -match '[\\/:*?"<>|]') { throw "defaultStages entry contains invalid path characters: $stageName" }
+}
+
 $tokenDirs = @($plans,$docs) + $extra | Select-Object -Unique
 $sink = ($tokenDirs | ForEach-Object { '`' + ($_ -replace '\\','/') + '/`' }) -join ' / '
+$plansDirToken = ($plans -replace '\\','/')
 $tokens = @{
   SINK_DIRS_INLINE = $sink
   DONE_FILE = ($done -replace '\\','/')
@@ -131,6 +206,7 @@ $tokens = @{
   INSTALL_DATE = (Get-Date -Format 'yyyy-MM-dd')
   PROJECT_PROFILE = $projectProfile
   SKILL_DIR = ($SkillDir -replace '\\','/')
+  PLANS_DIR = $plansDirToken
 }
 $map = [ordered]@{}
 $map[$ruleFile] = Expand-ProjectBoardTemplate (Get-Content -LiteralPath (Join-Path $templateDir 'project-board.mdc') -Raw -Encoding UTF8) $tokens
@@ -138,6 +214,14 @@ $map[$boardFile] = Expand-ProjectBoardTemplate (Get-Content -LiteralPath (Join-P
 $map[$taskFile] = Expand-ProjectBoardTemplate (Get-Content -LiteralPath (Join-Path $templateDir 'Task_Board.md') -Raw -Encoding UTF8) $tokens
 $map[$done] = Expand-ProjectBoardTemplate (Get-Content -LiteralPath (Join-Path $templateDir 'done.md') -Raw -Encoding UTF8) $tokens
 $map[$taskGuideFile] = Expand-ProjectBoardTemplate (Get-Content -LiteralPath $taskGuideSource -Raw -Encoding UTF8) $tokens
+$stagePlanTemplate = Get-Content -LiteralPath (Join-Path $templateDir 'stage-plan.md') -Raw -Encoding UTF8
+foreach ($stageName in $defaultStages) {
+  $stageRel = ($plansDirToken.TrimEnd('/') + '/stage-' + $stageName + '.md')
+  Assert-ProjectBoardRelativePath -Path $stageRel -Name 'stage plan path'
+  $stageTokens = @{ STAGE_NAME = $stageName }
+  foreach ($key in $tokens.Keys) { $stageTokens[$key] = $tokens[$key] }
+  $map[$stageRel] = Expand-ProjectBoardTemplate $stagePlanTemplate $stageTokens
+}
 
 # Validate file targets and all parent components before any writes.
 $plan = @()
@@ -157,9 +241,19 @@ foreach ($rel in @($map.Keys)) {
     if ($Force) { $action = 'update' }
     elseif ($ManagedUpgrade -and $rel -eq $taskFile) {
       $existingTaskBoard = Get-Content -LiteralPath $target -Raw -Encoding UTF8
-      if ($existingTaskBoard -notmatch '(?m)^## 状态变更记录\s*$') {
+      $merged = $existingTaskBoard
+      $changed = $false
+      if ($merged -notmatch '(?m)^## 状态变更记录\s*$') {
+        $merged = Merge-ProjectBoardTaskHistory -ExistingText $merged -TemplateText ([string]$map[$rel])
+        $changed = $true
+      }
+      if (-not (Test-ProjectBoardHasGateColumn -Text $merged)) {
+        $merged = Merge-ProjectBoardGateColumn -ExistingText $merged
+        $changed = $true
+      }
+      if ($changed) {
         $action = 'migrate-merge'
-        $map[$rel] = Merge-ProjectBoardTaskHistory -ExistingText $existingTaskBoard -TemplateText ([string]$map[$rel])
+        $map[$rel] = $merged
       } elseif ($manifest.managedFiles.ContainsKey($rel) -and
         (Get-ProjectBoardSha256 $target) -eq $manifest.managedFiles[$rel]) { $action = 'update-managed' }
       else { $action = 'skip-existing' }

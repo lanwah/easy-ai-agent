@@ -23,5 +23,14 @@
     "checkGit": true,
     "checkTaskReferences": true
   },
-  "projectProfile": "standard"
+  "projectProfile": "standard",
+  "defaultStages": [
+    "需求采集",
+    "需求分析",
+    "概要设计",
+    "详细设计",
+    "开发",
+    "测试",
+    "发布"
+  ]
 }

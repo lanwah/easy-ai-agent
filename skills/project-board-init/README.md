@@ -1,14 +1,26 @@
 ﻿# project-board-init
 
-为任意仓库安装统一的项目看板和任务台账。当前版本：**V1.3.0**。
+为任意仓库安装统一的项目看板和任务台账。当前版本：**V1.4.0**。
 
 默认安装内容：
 
 - `.cursor/rules/project-board.mdc`（`alwaysApply`）
-- 根目录 `project.md`（六节项目总览）
-- 根目录 `Task_Board.md`（所有项目默认创建，唯一权威任务台账）
-- `references/task-management.md`（任务管理规范，安装时写入目标仓库）
+- 根目录 `project.md`（六节项目总览；当前状态含阶段与本阶段计划链接）
+- 根目录 `Task_Board.md`（所有项目默认创建，唯一权威任务台账，含「门禁」列）
+- `plans/stage-<阶段>.md`（默认阶段推进计划骨架，可从 project.md 跳转）
+- `references/task-management.md`（任务与阶段门禁规范，安装时写入目标仓库）
 - `plans/done.md`（完成任务归档）及配置中的目录（默认 `plans/`、`docs/`）
+
+## 导航与阶段门禁
+
+```text
+project.md 当前阶段 → plans/stage-<阶段>.md → Task_Board.md
+```
+
+- 仅 `门禁=是` 的本阶段任务全部 DONE（或授权 CANCELLED）才可申请放行；`门禁=否` 不挡关。
+- 空关卡禁止放行，除非用户明确授权。
+- 门禁满足后须用户确认再切换阶段；放行时把「阶段后澄清」编为下一阶段非门禁任务。
+- 新问题：不影响本阶段且非关键 → 只记；关键但不改交付/验收 → 阶段后澄清；会改交付/验收 → 可升门禁。
 
 ## 配置
 
@@ -27,7 +39,8 @@ Copy-Item config.local.json.example config.local.json
 4. `config.local.json` 仅供本机使用，不得提交或放入分发包。
 5. 配置路径必须是仓库根目录内的相对路径；不允许绝对路径、`.`、`..` 路径穿越或非法 Windows 路径字符。
 6. 是否覆盖文件只由本次命令行显式 `-Force` 决定；配置文件不能授权覆盖。
-7. `projectProfile` 可选 `simple`、`standard`、`complex`，默认 `standard`。它只调整任务拆分与计划文档粒度，三种规模都必须创建 `Task_Board.md`。
+7. `projectProfile` 可选 `simple`、`standard`、`complex`，默认 `standard`。它只调整任务拆分与附加计划粒度；三种规模都必须创建 `Task_Board.md` 与独立阶段计划。
+8. `defaultStages` 控制安装时创建的 `plans/stage-<阶段>.md` 列表。
 
 ## 安装到某仓库
 
@@ -64,6 +77,8 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 
 使用 `scripts/Upgrade-ProjectBoard.ps1`。默认仅预览迁移计划；执行时需显式 `-Apply`。升级时 `.project-board/manifest.json` 记录由技能创建/更新文件的 SHA-256。未被用户修改的托管文件可自动升级；已修改或未纳管文件会保留并列为冲突。只有显式 `-Force` 才覆盖冲突文件。替换前自动备份到 `.project-board-backups/<timestamp>/`。
 
+对既有 `Task_Board.md`，升级可叠加迁移：补齐状态历史区、插入「门禁」列（缺省 `否`），并尽量创建缺失的阶段计划骨架。
+
 ```powershell
 # 预览
 powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>\scripts\Upgrade-ProjectBoard.ps1" -RepoRoot "D:\path\to\your-repo"
@@ -88,10 +103,10 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 ## 任务管理
 
 - 任务编号：`TASK-001` 起，永久唯一。
-- `Task_Board.md` 是任务状态唯一权威来源；`project.md` 只展示摘要。
+- `Task_Board.md` 是任务状态与门禁的唯一权威来源；`project.md` 只展示摘要；阶段计划只链接 Task ID。
 - 状态历史追加记录在 `Task_Board.md`，检查器验证创建事件、ISO 8601 时间戳及顺序、合法转换和历史连续性；没有历史的旧任务作为历史基线接受并提示 INFO。
 - DONE/CANCELLED 重新打开只能回到 TODO 或 IN_PROGRESS，且必须在历史中记录原因和用户授权。
-- `references/task-management.md` 是任务状态、转换、依赖、验收、归档和 Git 关联规则的唯一规范源；README、SKILL 与项目规则只保留操作摘要。
+- `references/task-management.md` 是任务状态、转换、依赖、验收、归档、阶段门禁和 Git 关联规则的唯一规范源；README、SKILL 与项目规则只保留操作摘要。
 - DONE 任务必须验收并归档到 `plans/done.md`；代码任务记录 Commit，里程碑记录 Tag。技能不会自动创建 Commit 或 Tag。
 
 ## 项目规模配置
@@ -102,9 +117,9 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 { "projectProfile": "simple" }
 ```
 
-- `simple`：少量任务，直接维护台账，不为每项任务单独建计划。
-- `standard`：按模块/阶段组织任务，复杂任务单独建计划（默认）。
-- `complex`：按工作流/子系统建立计划文档，但任务 ID、状态和依赖仍统一登记在 Task_Board.md。
+- `simple`：少量任务，直接维护台账；仍须独立阶段计划文件。
+- `standard`：按模块/阶段组织任务，复杂任务可另建附加计划（默认）。
+- `complex`：按工作流/子系统建立计划文档，但任务 ID、状态、门禁和依赖仍统一登记在 Task_Board.md。
 
 ## 安全
 

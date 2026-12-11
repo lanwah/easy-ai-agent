@@ -25,6 +25,7 @@ try {
   Assert-True ($preview.mode -eq 'preview' -and -not (Test-Path (Join-Path $repo 'Task_Board.md'))) 'Preview does not write files'
   & $installer -RepoRoot $repo -SkillDir $SkillDir -ConfigDefaultsPath $configPath -ConfigLocalPath (Join-Path $testRoot 'missing.json') | Out-Null
   Assert-True ((Test-Path (Join-Path $repo 'Task_Board.md')) -and (Test-Path (Join-Path $repo '.project-board/manifest.json'))) 'Initial install creates Task_Board.md and managed-file manifest'
+  Assert-True ((Test-Path (Join-Path $repo 'plans/stage-需求采集.md')) -and ((Get-Content (Join-Path $repo 'Task_Board.md') -Raw -Encoding UTF8) -match '\|\s*门禁\s*\|')) 'Initial install creates stage plan and 门禁 column'
   $board = Join-Path $repo 'Task_Board.md'; [System.IO.File]::WriteAllText($board,'USER DATA')
   & $installer -RepoRoot $repo -SkillDir $SkillDir -ConfigDefaultsPath $configPath -ConfigLocalPath (Join-Path $testRoot 'missing.json') | Out-Null
   Assert-True ((Get-Content $board -Raw) -eq 'USER DATA') 'Default install preserves existing file'
@@ -74,15 +75,17 @@ try {
   & $installer -RepoRoot $repo -SkillDir $SkillDir -ConfigDefaultsPath $configPath -ConfigLocalPath $forceConfig | Out-Null
   Assert-True ((Get-Content $board -Raw) -eq 'PRESERVE ME') 'Config cannot authorize Force overwrite'
   $taskPath = Join-Path $repo 'Task_Board.md'
-  $badRow = '| TASK-ABC | Bad task | 需求 | core | P1 | TODO | Agent | — | file | criteria | — | — | 2026-11-07 | 普通 |'
-  [System.IO.File]::WriteAllText($taskPath, "# 任务台账`r`n`r`n## 任务列表`r`n`r`n| Task ID | 任务名称 | 阶段 | 模块 | 优先级 | 状态 | 执行者 | 前置任务 | 交付物 | 验收标准 | Commit | Tag | 更新时间 | 任务类型 |`r`n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|`r`n$badRow`r`n", ([System.Text.UTF8Encoding]::new($false)))
+  $taskHeader = '| Task ID | 任务名称 | 阶段 | 模块 | 优先级 | 状态 | 门禁 | 执行者 | 前置任务 | 交付物 | 验收标准 | Commit | Tag | 更新时间 | 任务类型 |'
+  $taskSep = '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'
+  $badRow = '| TASK-ABC | Bad task | 需求采集 | core | P1 | TODO | 是 | Agent | — | file | criteria | — | — | 2026-11-07 | 普通 |'
+  [System.IO.File]::WriteAllText($taskPath, "# 任务台账`r`n`r`n## 任务列表`r`n`r`n$taskHeader`r`n$taskSep`r`n$badRow`r`n", ([System.Text.UTF8Encoding]::new($false)))
   $validationOutput = & $validator -RepoRoot $repo -SkillDir $SkillDir -ConfigDefaultsPath $configPath -ConfigLocalPath (Join-Path $testRoot 'missing.json') -Detailed 2>&1
   $validationExit = $LASTEXITCODE
   $validationJson = ($validationOutput -join "`n") | ConvertFrom-Json
   Assert-True ($validationExit -eq 2 -and $validationJson.status -eq 'ERROR') 'Validator rejects malformed task IDs'
 
   # A valid append-only history must match the current task status.
-  $validRow = '| TASK-001 | Sample | 需求 | core | P1 | IN_PROGRESS | Agent | — | file | criteria | — | — | 2026-11-07 | 普通 |'
+  $validRow = '| TASK-001 | Sample | 需求采集 | core | P1 | IN_PROGRESS | 是 | Agent | — | file | criteria | — | — | 2026-11-07 | 普通 |'
   $validHistory = @'
 ## 状态变更记录
 
@@ -91,7 +94,7 @@ try {
 | TASK-001 | 创建 | — | TODO | 2026-11-07T10:00:00 | 用户创建 |
 | TASK-001 | 状态变更 | TODO | IN_PROGRESS | 2026-11-07T10:05:00 | 开始执行 |
 '@
-  $validBoard = "# 任务台账`r`n`r`n## 任务列表`r`n`r`n| Task ID | 任务名称 | 阶段 | 模块 | 优先级 | 状态 | 执行者 | 前置任务 | 交付物 | 验收标准 | Commit | Tag | 更新时间 | 任务类型 |`r`n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|`r`n$validRow`r`n`r`n$validHistory`r`n"
+  $validBoard = "# 任务台账`r`n`r`n## 任务列表`r`n`r`n$taskHeader`r`n$taskSep`r`n$validRow`r`n`r`n$validHistory`r`n"
   [System.IO.File]::WriteAllText($taskPath,$validBoard,([System.Text.UTF8Encoding]::new($false)))
   $validOutput = & $validator -RepoRoot $repo -SkillDir $SkillDir -ConfigDefaultsPath $configPath -ConfigLocalPath (Join-Path $testRoot 'missing.json') -Detailed 2>&1
   $validExit = $LASTEXITCODE
@@ -177,6 +180,8 @@ try {
   $migratedBoard = Get-Content (Join-Path $legacyRepo 'Task_Board.md') -Raw -Encoding UTF8
   $legacyBackup = @(Get-ChildItem (Join-Path $legacyRepo '.project-board-backups') -Recurse -File -ErrorAction SilentlyContinue)
   Assert-True ($migratedBoard.Contains('TASK-007') -and $migratedBoard.Contains('## 状态变更记录') -and $migratedBoard.Contains('保留用户自定义说明') -and $legacyBackup.Count -ge 1) 'Upgrade merges history section without losing existing tasks and backs up original'
+  Assert-True ($migratedBoard -match '\|\s*门禁\s*\|' -and $migratedBoard -match '\|\s*TASK-007\s*\|.+\|\s*否\s*\|') 'Upgrade inserts 门禁 column defaulting to 否'
+  Assert-True (Test-Path (Join-Path $legacyRepo 'plans/stage-需求采集.md')) 'Upgrade creates missing default stage plan files'
 } finally {
   Remove-Item -LiteralPath $testRoot -Recurse -Force -ErrorAction SilentlyContinue
 }

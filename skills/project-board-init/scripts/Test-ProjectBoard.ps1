@@ -165,6 +165,8 @@ $rulePath = Join-Path $RepoRoot $ruleFile
 $donePath = Join-Path $RepoRoot $done
 $taskGuidePath = Join-Path $RepoRoot $taskGuideFile
 
+$currentStageName = $null
+$currentStagePlanRel = $null
 if (Test-Path -LiteralPath $boardPath -PathType Leaf) {
   $txt = Get-Content -LiteralPath $boardPath -Raw -Encoding UTF8
   if ($txt -notmatch '(?m)^# 项目看板\s*$') {
@@ -182,6 +184,24 @@ if (Test-Path -LiteralPath $boardPath -PathType Leaf) {
   }
   if ($taskEnabled -and ($txt -notmatch [regex]::Escape($taskFile))) {
     Add-Warning 'project board does not link Task_Board.md'
+  }
+  $stageMatch = [regex]::Match($txt, '(?m)^-\s*阶段[：:]\s*(.+?)\s*$')
+  if ($stageMatch.Success) {
+    $currentStageName = $stageMatch.Groups[1].Value.Trim()
+    Add-Check "current stage: $currentStageName"
+  } else {
+    Add-Warning 'project board 当前状态 missing 阶段 field'
+  }
+  $planLinkMatch = [regex]::Match($txt, '(?m)^-\s*本阶段计划[：:].*?\[([^\]]+)\]\(([^)]+)\)')
+  if ($planLinkMatch.Success) {
+    $currentStagePlanRel = ($planLinkMatch.Groups[2].Value -replace '\\', '/').Trim()
+    if ($currentStagePlanRel -match '^(?:[a-zA-Z]:)?[\\/]' -or $currentStagePlanRel.Contains('..')) {
+      Add-Error "stage plan link must be a repo-relative path without ..: $currentStagePlanRel"
+    } else {
+      Test-BoardFile $currentStagePlanRel
+    }
+  } else {
+    Add-Warning 'project board 当前状态 missing 本阶段计划 link'
   }
 }
 
@@ -229,33 +249,54 @@ if ($taskEnabled -and (Test-Path -LiteralPath $taskPath -PathType Leaf)) {
       Add-Error "duplicate task ID: $id"
       continue
     }
-    $tasks[$id] = $cells
 
-    if ($cells.Count -ne 14) {
-      Add-Error "task row must have exactly 14 columns (found $($cells.Count)): $id"
+    $legacyNoGate = $false
+    if ($cells.Count -eq 14) {
+      $legacyNoGate = $true
+      Add-Warning "task row missing 门禁 column (legacy 14-col); treating as 否: $id"
+    } elseif ($cells.Count -ne 15) {
+      Add-Error "task row must have exactly 15 columns (found $($cells.Count)): $id"
       continue
     }
 
     $status = $cells[5]
+    $gate = if ($legacyNoGate) { '否' } else { $cells[6] }
+    $stage = $cells[2]
+    $depCell = if ($legacyNoGate) { $cells[7] } else { $cells[8] }
+    $acceptance = if ($legacyNoGate) { $cells[9] } else { $cells[10] }
+    $commit = if ($legacyNoGate) { $cells[10] } else { $cells[11] }
+    $tag = if ($legacyNoGate) { $cells[11] } else { $cells[12] }
+    $type = if ($legacyNoGate) { $cells[13] } else { $cells[14] }
+
+    $tasks[$id] = @{
+      cells = $cells
+      status = $status
+      gate = $gate
+      stage = $stage
+      legacyNoGate = $legacyNoGate
+      commit = $commit
+      tag = $tag
+    }
+
     if ($status -notin $validStatuses) {
       Add-Error "invalid status for ${id}: $status"
     }
+    if ($gate -notin @('是', '否')) {
+      Add-Error "invalid 门禁 value for ${id}: $gate (expected 是 or 否)"
+    }
 
-    if ($requireAcceptance -and ([string]::IsNullOrWhiteSpace($cells[9]) -or $cells[9] -eq '—')) {
+    if ($requireAcceptance -and ([string]::IsNullOrWhiteSpace($acceptance) -or $acceptance -eq '—')) {
       Add-Warning "acceptance criteria missing: $id"
     }
     $validTypes = @('普通','代码','里程碑','代码,里程碑','代码，里程碑')
-    if ($cells[13] -notin $validTypes) { Add-Error "invalid task type for ${id}: $($cells[13])" }
+    if ($type -notin $validTypes) { Add-Error "invalid task type for ${id}: $type" }
 
     $deps[$id] = @()
-    if ($cells[7] -and $cells[7] -ne '—') {
-      $deps[$id] = @($cells[7] -split ',\s*')
+    if ($depCell -and $depCell -ne '—') {
+      $deps[$id] = @($depCell -split ',\s*')
     }
 
     if ($status -eq 'DONE') {
-      $commit = $cells[10]
-      $tag = $cells[11]
-      $type = $cells[13]
       if ($requireCommit -and ($type -match '代码') -and ($commit -eq '—' -or [string]::IsNullOrWhiteSpace($commit))) {
         Add-Warning "DONE code task has no Commit reference: $id"
       }
@@ -353,7 +394,7 @@ if ($taskEnabled -and (Test-Path -LiteralPath $taskPath -PathType Leaf)) {
     if ($events.Count -gt 0 -and $events[0][1] -ne '创建') {
       Add-Error "task status history must begin with a creation event: $hid"
     }
-    if ($events.Count -gt 0 -and $events[$events.Count-1][3] -ne $tasks[$hid][5]) {
+    if ($events.Count -gt 0 -and $events[$events.Count-1][3] -ne $tasks[$hid].status) {
       Add-Error "latest status history does not match Task_Board status for ${hid}"
     }
   }
@@ -361,6 +402,20 @@ if ($taskEnabled -and (Test-Path -LiteralPath $taskPath -PathType Leaf)) {
   foreach ($hid in $tasks.Keys) { if (-not $historyByTask.ContainsKey($hid)) { $legacyCount++ } }
   if ($legacyCount -gt 0) { Add-Info "$legacyCount task(s) have no status history; legacy baseline is accepted" }
   Add-Check "status history: $($historyRows.Count) event(s) parsed"
+
+  if ($currentStageName) {
+    $gateTasks = @($tasks.Keys | Where-Object { $tasks[$_].stage -eq $currentStageName -and $tasks[$_].gate -eq '是' })
+    if ($gateTasks.Count -eq 0) {
+      Add-Warning "current stage '$currentStageName' has no 门禁=是 tasks; empty gate blocks release unless user authorizes"
+    } else {
+      $openGate = @($gateTasks | Where-Object { $tasks[$_].status -notin @('DONE', 'CANCELLED') })
+      if ($openGate.Count -eq 0) {
+        Add-Info "stage gate satisfied for '$currentStageName'; await user confirmation before advancing"
+      } else {
+        Add-Check "stage gate open: $($openGate.Count) unfinished 门禁 task(s) in '$currentStageName'"
+      }
+    }
+  }
 
   if ($checkTaskRefs) {
     foreach ($id in $deps.Keys) {
@@ -375,10 +430,10 @@ if ($taskEnabled -and (Test-Path -LiteralPath $taskPath -PathType Leaf)) {
     }
 
     foreach ($id in $deps.Keys) {
-      $currentStatus = $tasks[$id][5]
+      $currentStatus = $tasks[$id].status
       if ($currentStatus -notin @('IN_PROGRESS', 'REVIEW', 'DONE')) { continue }
       foreach ($dep in $deps[$id]) {
-        if ($tasks.ContainsKey($dep) -and $tasks[$dep][5] -ne 'DONE') {
+        if ($tasks.ContainsKey($dep) -and $tasks[$dep].status -ne 'DONE') {
           Add-Error "prerequisite $dep is not DONE while $id is $currentStatus"
         }
       }
@@ -419,10 +474,8 @@ if ($checkGit) {
     if (-not $insideWorkTree) { Add-Info 'target is not a Git working tree; Commit/Tag checks skipped' }
     if ($insideWorkTree) {
     foreach ($id in $tasks.Keys) {
-      $cells = $tasks[$id]
-      if ($cells.Count -lt 14) { continue }
-      $commitText = $cells[10]
-      $tagText = $cells[11]
+      $commitText = $tasks[$id].commit
+      $tagText = $tasks[$id].tag
       if ($commitText -and $commitText -ne '—') {
         foreach ($sha in ($commitText -split ',\s*')) {
           if ($sha -notmatch '^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$') {
@@ -435,9 +488,9 @@ if ($checkGit) {
         }
       }
       if ($tagText -and $tagText -ne '—') {
-        foreach ($tag in ($tagText -split ',\s*')) {
-          if ((Invoke-BoardGit -GitArgs @('-C', $RepoRoot, 'rev-parse', '-q', '--verify', "refs/tags/$tag")) -ne 0) {
-            Add-Warning "Tag cannot be verified for ${id}: $tag"
+        foreach ($tagName in ($tagText -split ',\s*')) {
+          if ((Invoke-BoardGit -GitArgs @('-C', $RepoRoot, 'rev-parse', '-q', '--verify', "refs/tags/$tagName")) -ne 0) {
+            Add-Warning "Tag cannot be verified for ${id}: $tagName"
           }
         }
       }
