@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## [1.5.0] - 2026-12-11
+
+### Added
+- 「问题记录」重识别：阶段放行确认时按下一阶段目标/交付/验收重跑三路分流（升门禁、并入阶段后澄清、结转问题记录或授权 CANCELLED），放行申请须汇报结果摘要。
+- 本阶段交付物或验收标准变更时，立即重扫「问题记录」，不得等放行。
+
+### Changed
+- `references/task-management.md`、`templates/project-board.mdc`、`templates/stage-plan.md`、`templates/Task_Board.md`、`SKILL.md`、`README.md`：放行步骤与分流说明同步纳入重识别义务。
+
 ## [1.4.0] - 2026-12-11
 
 ### Added
